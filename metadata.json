@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Level Up: The System",
+  "description": "A gamified productivity app inspired by Solo Leveling, transforming tasks into quests and life into stats.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
