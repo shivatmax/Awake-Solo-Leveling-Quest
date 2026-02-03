@@ -25,6 +25,7 @@ import { SystemDock } from './components/UI/SystemDock';
 import { MailIntel } from './components/Dashboard/MailIntel';
 import { CalendarInterface } from './components/Dashboard/CalendarInterface';
 import { NotesInterface } from './components/Dashboard/NotesInterface';
+import { BadgeAwardModal } from './components/UI/BadgeAwardModal';
 
 const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOpenDashboard: () => void, onOpenEditProfile: () => void, streak: number, timeLeft: string }) => {
     const { player, syncSystem } = useGame();
@@ -79,7 +80,10 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
                         )}
                     </div>
 
-                    <h1 className="text-[10px] md:text-xl font-black tracking-[0.4em] text-blue-400 uppercase drop-shadow-[0_0_10px_rgba(59,130,246,0.3)]">AWAKEN</h1>
+                    <div className="flex items-center gap-2">
+                        <img src="/solo/logo.jpg" alt="System Logo" className="w-6 h-6 md:w-8 md:h-8 rounded-lg object-cover border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-pulse" />
+                        <h1 className="text-[10px] md:text-xl font-black tracking-[0.4em] text-blue-400 uppercase drop-shadow-[0_0_10px_rgba(59,130,246,0.3)]">AWAKEN</h1>
+                    </div>
 
                     <div className="flex items-center gap-0.5">
                         <div className="flex items-center gap-1 bg-yellow-500/10 px-2 py-0.5 rounded-full border border-yellow-500/20 mr-1">
@@ -111,7 +115,7 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
 };
 
 const GameContent = () => {
-    const { player, quests, inventory, buyItem, addItemToShop, removeItemFromShop, session, loading, penaltyReport, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest } = useGame();
+    const { player, quests, inventory, buyItem, addItemToShop, removeItemFromShop, session, loading, penaltyReport, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest, newBadge, clearNewBadge } = useGame();
     const { signals } = useGame();
 
     // Modals
@@ -331,7 +335,19 @@ const GameContent = () => {
 
     return (
         <>
-            <div className="min-h-screen pb-24 md:pb-8 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-[#0a0a12] to-[#0a0a12]">
+            {/* Global Background Layer */}
+            <div className="fixed inset-0 z-0 bg-[#0a0a12] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-[#0a0a12] to-[#0a0a12]" />
+
+            {/* Background Symbol (Low Opacity Watermark) */}
+            <div className="fixed inset-0 z-[1] pointer-events-none opacity-[0.05] overflow-hidden flex items-center justify-center">
+                <img
+                    src="/solo/symbol.jpeg"
+                    alt="System Watermark"
+                    className="w-full h-full object-contain md:object-cover scale-125 grayscale invert contrast-125"
+                />
+            </div>
+
+            <div className="relative z-10 min-h-screen pb-24 md:pb-8 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto">
                 <Header
                     onOpenDashboard={() => { playSystemSound('CLICK'); setDashboardOpen(true); }}
                     onOpenEditProfile={() => { playSystemSound('CLICK'); setEditProfileOpen(true); }}
@@ -485,7 +501,14 @@ const GameContent = () => {
                                             <div className="mb-2">
                                                 <div className="flex justify-between items-start mb-0.5 pr-5">
                                                     <h4 className="font-bold text-white text-xs line-clamp-1">{item.name}</h4>
-                                                    <span className="text-yellow-400 font-mono text-[10px] font-bold">{item.cost} G</span>
+                                                    <div className="text-right">
+                                                        <div className="text-yellow-400 font-mono text-[10px] font-bold">
+                                                            {Math.floor(item.cost * (1 + player.level * 0.1))} G
+                                                        </div>
+                                                        <div className="text-[7px] text-gray-600 font-mono">
+                                                            ({item.cost} x {(1 + player.level * 0.1).toFixed(1)})
+                                                        </div>
+                                                    </div>
                                                 </div>
                                                 <p className="text-[9px] text-gray-500 leading-tight line-clamp-1">{item.description}</p>
                                             </div>
@@ -543,7 +566,7 @@ const GameContent = () => {
             {buyTarget && (
                 <ConfirmModal
                     title="PURCHASE ITEM"
-                    message={`Spend ${buyTarget.cost} Gold to acquire "${buyTarget.name}"?`}
+                    message={`Spend ${Math.floor(buyTarget.cost * (1 + player.level * 0.1))} Gold (Level ${player.level} Inflation) to acquire "${buyTarget.name}"?`}
                     confirmText="PURCHASE"
                     icon={<ShoppingCart size={32} className="text-yellow-400" />}
                     onConfirm={confirmBuy}
@@ -561,8 +584,12 @@ const GameContent = () => {
                 />
             )}
 
+            {newBadge && (
+                <BadgeAwardModal badge={newBadge} onClose={clearNewBadge} />
+            )}
+
             {penaltyReport && (
-                <div onClick={clearPenaltyReport} className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                <div onClick={clearPenaltyReport} className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[450] flex items-center justify-center p-4 animate-in fade-in duration-300">
                     <div onClick={e => e.stopPropagation()} className="bg-[linear-gradient(135deg,_#1a1010_0%,_#000_100%)] border border-red-900/50 w-full max-w-md p-6 rounded-lg relative shadow-[0_0_50px_rgba(220,38,38,0.3)]">
                         <div className="absolute top-0 left-0 w-full h-1 bg-red-600 shadow-[0_0_10px_#dc2626]"></div>
 
@@ -605,7 +632,7 @@ const GameContent = () => {
             )}
 
             {bonusQuestProposal && (
-                <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[110] flex items-center justify-center p-4 animate-in fade-in duration-500">
+                <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[400] flex items-center justify-center p-4 animate-in fade-in duration-500">
                     <div className="bg-[linear-gradient(135deg,_#0f172a_0%,_#000_100%)] border-2 border-blue-500/50 w-full max-w-lg p-1 rounded-lg shadow-[0_0_80px_rgba(59,130,246,0.4)] relative">
                         <div className="border border-blue-500/20 rounded p-6 h-full relative overflow-hidden">
                             {/* Background Decor */}

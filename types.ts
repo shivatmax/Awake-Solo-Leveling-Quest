@@ -76,6 +76,7 @@ export interface PlayerStats {
   class: PlayerClass;
   details?: PlayerDetails;
   lastBonusDate?: string;
+  badges?: string[];
 }
 
 export interface RewardItem {

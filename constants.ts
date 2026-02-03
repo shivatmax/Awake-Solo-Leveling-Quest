@@ -70,3 +70,14 @@ export const CLASS_DEFINITIONS: Record<Exclude<PlayerClass, 'NONE'>, ClassDef> =
     icon: '👑'
   }
 };
+
+export const BADGE_THRESHOLDS = [
+  { level: 2, id: 'badge_1', image: '/solo/1.jpg', title: 'Novice Hunter' },
+  { level: 5, id: 'badge_2', id_name: 'iron_will', image: '/solo/2.jpg', title: 'Iron Will' },
+  { level: 7, id: 'badge_3', id_name: 'awakened_soul', image: '/solo/3.jpg', title: 'Awakened Soul' },
+  { level: 10, id: 'badge_4', id_name: 'elite_commando', image: '/solo/4.jpg', title: 'Elite Commando' },
+  { level: 12, id: 'badge_5', id_name: 'shadow_walker', image: '/solo/5.jpg', title: 'Shadow Walker' },
+  { level: 15, id: 'badge_6', id_name: 'c_rank_captain', image: '/solo/6.jpg', title: 'C-Rank Captain' },
+  { level: 17, id: 'badge_7', id_name: 'national_hero', image: '/solo/7.jpg', title: 'National Hero' },
+  { level: 20, id: 'badge_8', id_name: 'monarch_of_shadows', image: '/solo/8.jpg', title: 'Monarch of Shadows' },
+];

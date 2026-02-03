@@ -14,7 +14,7 @@ export const Login = () => {
 
     const queryParams = new URLSearchParams(window.location.search);
     const queryError = queryParams.get('error_description') || queryParams.get('error_description');
-    
+
     if (errorDescription || queryError) {
       setErrorMsg((errorDescription || queryError)?.replace(/\+/g, ' '));
     }
@@ -24,7 +24,7 @@ export const Login = () => {
     try {
       setLoading(true);
       setErrorMsg(null);
-      
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -48,11 +48,11 @@ export const Login = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[url('https://images.unsplash.com/photo-1518544806314-5f87afc71a3b?q=80&w=2560&auto=format&fit=crop')] bg-cover bg-center">
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-      
+
       <GlassCard className="w-full max-w-md p-8 flex flex-col items-center gap-8 relative z-10 border-blue-500/30 shadow-[0_0_50px_rgba(0,168,255,0.1)]" glow>
         <div className="text-center space-y-2">
-          <div className="inline-block p-4 rounded-full bg-blue-500/10 border border-blue-400/30 mb-4 animate-pulse">
-            <Zap className="w-8 h-8 text-blue-400" />
+          <div className="inline-block p-1 rounded-2xl bg-blue-500/10 border border-blue-400/30 mb-4 animate-system-pulse">
+            <img src="/solo/logo.jpg" alt="System Logo" className="w-16 h-16 rounded-xl object-cover shadow-[0_0_30px_rgba(59,130,246,0.6)]" />
           </div>
           <h1 className="text-4xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white">
             THE SYSTEM
@@ -64,14 +64,14 @@ export const Login = () => {
 
         {errorMsg && (
           <div className="w-full bg-red-500/10 border border-red-500/50 p-4 rounded flex items-start gap-3">
-             <AlertTriangle className="text-red-400 shrink-0" size={20} />
-             <div className="flex flex-col gap-1">
-                <span className="text-red-400 font-bold text-xs font-mono">CONNECTION ERROR</span>
-                <p className="text-red-200 text-xs">{errorMsg}</p>
-                <p className="text-red-400/50 text-[10px] mt-1">
-                    Tip: Ensure Google Calendar, Tasks, and Gmail APIs are enabled in your Google Cloud Console.
-                </p>
-             </div>
+            <AlertTriangle className="text-red-400 shrink-0" size={20} />
+            <div className="flex flex-col gap-1">
+              <span className="text-red-400 font-bold text-xs font-mono">CONNECTION ERROR</span>
+              <p className="text-red-200 text-xs">{errorMsg}</p>
+              <p className="text-red-400/50 text-[10px] mt-1">
+                Tip: Ensure Google Calendar, Tasks, and Gmail APIs are enabled in your Google Cloud Console.
+              </p>
+            </div>
           </div>
         )}
 

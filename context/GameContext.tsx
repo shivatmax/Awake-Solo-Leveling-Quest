@@ -1,7 +1,7 @@
 
 import React, { createContext, useContext, useState, useEffect, PropsWithChildren, useRef } from 'react';
 import { PlayerStats, Quest, Rank, StatType, RewardItem, PlayerDetails, PlayerClass, PurchasedItem, Subtask, Note, RecurrenceConfig } from '../types';
-import { INITIAL_STATS, LEVEL_CALC_CONSTANT, LEVEL_EXPONENT, RANK_REWARDS } from '../constants';
+import { INITIAL_STATS, LEVEL_CALC_CONSTANT, LEVEL_EXPONENT, RANK_REWARDS, BADGE_THRESHOLDS } from '../constants';
 import { supabase } from '../lib/supabaseClient';
 import { Session } from '@supabase/supabase-js';
 import { nanoid } from 'nanoid';
@@ -47,6 +47,8 @@ interface GameContextType {
     bonusQuestProposal: Quest | null;
     acceptBonusQuest: () => Promise<void>;
     rejectBonusQuest: () => Promise<void>;
+    newBadge: { image: string; title: string; level: number } | null;
+    clearNewBadge: () => void;
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -65,6 +67,7 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     const [notes, setNotes] = useState<Note[]>([]);
     const [penaltyReport, setPenaltyReport] = useState<{ quests: Quest[], split: { xp: number, gold: number } } | null>(null);
     const [bonusQuestProposal, setBonusQuestProposal] = useState<Quest | null>(null);
+    const [newBadge, setNewBadge] = useState<{ image: string; title: string; level: number } | null>(null);
 
     const isInitialized = useRef(false);
 
@@ -174,7 +177,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                     level: 1,
                     xp: 0,
                     gold: 0,
-                    attributes: INITIAL_STATS
+                    attributes: INITIAL_STATS,
+                    badges: []
                 };
                 await supabase.from('profiles').insert([newProfile]);
                 loadedPlayer = {
@@ -185,7 +189,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                     gold: newProfile.gold,
                     attributes: newProfile.attributes as unknown as Record<StatType, number>,
                     title: 'The Awakened',
-                    class: 'NONE'
+                    class: 'NONE',
+                    badges: []
                 };
                 setPlayer(loadedPlayer);
             } else if (profile) {
@@ -207,7 +212,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                         strength: profile.strength,
                         weakness: profile.weakness,
                         mainGoal: profile.main_goal
-                    }
+                    },
+                    badges: profile.badges || []
                 };
                 setPlayer(loadedPlayer);
             }
@@ -345,7 +351,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 level: newPlayerState.level,
                 xp: newPlayerState.xp,
                 gold: newPlayerState.gold,
-                attributes: newPlayerState.attributes
+                attributes: newPlayerState.attributes,
+                badges: newPlayerState.badges || []
             }).eq('id', session.user.id);
         } catch (e) { console.error("Exception syncing profile:", e); }
     };
@@ -641,14 +648,24 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         };
 
         const completedAt = new Date().toISOString();
+
+        // --- BADGE LOGIC ---
+        let badgeAwarded = null;
+        const currentBadges = player.badges || [];
+        const possibleBadge = BADGE_THRESHOLDS.find(b => b.level === currentLevel);
+
+        if (possibleBadge && !currentBadges.includes(possibleBadge.id)) {
+            newPlayerState.badges = [...currentBadges, possibleBadge.id];
+            badgeAwarded = { image: possibleBadge.image, title: possibleBadge.title, level: possibleBadge.level };
+        }
+
         setPlayer(newPlayerState);
+        if (badgeAwarded) setNewBadge(badgeAwarded);
 
         // Mark Current as Completed
         setQuests(prev => prev.map(q => q.id === id ? { ...q, status: 'COMPLETED', completedAt } : q));
         await supabase.from('quests').update({ status: 'COMPLETED', completed_at: completedAt }).eq('id', id);
         await syncProfile(newPlayerState);
-
-        // NOTE: Removed "spawn next instance" logic here because we now pre-generate 20 days out.
     };
 
     const failQuest = async (id: string) => {
@@ -691,15 +708,18 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     };
 
     const buyItem = async (item: RewardItem): Promise<boolean> => {
-        if (player.gold >= item.cost) {
-            const newPlayerState = { ...player, gold: player.gold - item.cost };
+        const multiplier = 1 + (player.level * 0.1);
+        const adjustedCost = Math.floor(item.cost * multiplier);
+
+        if (player.gold >= adjustedCost) {
+            const newPlayerState = { ...player, gold: player.gold - adjustedCost };
             setPlayer(newPlayerState);
             await syncProfile(newPlayerState);
 
             const { data, error } = await supabase.from('purchased_items').insert([{
                 user_id: session?.user.id,
                 item_name: item.name,
-                cost: item.cost,
+                cost: adjustedCost,
                 status: 'AVAILABLE'
             }]).select().single();
 
@@ -763,11 +783,16 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         setPenaltyReport(null);
     };
 
+    const clearNewBadge = () => {
+        setNewBadge(null);
+    };
+
     return (
         <GameContext.Provider value={{
             player, quests, inventory, playerBag, session, loading, signals, notes, penaltyReport,
             addQuest, editQuest, deleteQuest, completeQuest, failQuest, buyItem, redeemItem, addItemToShop, removeItemFromShop, syncSystem, updateProfile, toggleSubtask,
-            addNote, updateNote, deleteNote, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest
+            addNote, updateNote, deleteNote, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest,
+            newBadge, clearNewBadge
         }}>
             {children}
         </GameContext.Provider>
