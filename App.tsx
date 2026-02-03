@@ -20,8 +20,13 @@ import { LevelUpModal } from './components/UI/LevelUpModal';
 import { PlayerProfileModal } from './components/Dashboard/PlayerProfileModal';
 import { CreateQuestModal } from './components/QuestBoard/CreateQuestModal';
 import { ConfirmModal } from './components/UI/ConfirmModal';
+import { SystemAppModal } from './components/UI/SystemAppModal';
+import { SystemDock } from './components/UI/SystemDock';
+import { MailIntel } from './components/Dashboard/MailIntel';
+import { CalendarInterface } from './components/Dashboard/CalendarInterface';
+import { NotesInterface } from './components/Dashboard/NotesInterface';
 
-const Header = ({ onOpenDashboard, onOpenEditProfile }: { onOpenDashboard: () => void, onOpenEditProfile: () => void }) => {
+const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOpenDashboard: () => void, onOpenEditProfile: () => void, streak: number, timeLeft: string }) => {
     const { player, syncSystem } = useGame();
     const [isSyncing, setIsSyncing] = useState(false);
 
@@ -42,17 +47,31 @@ const Header = ({ onOpenDashboard, onOpenEditProfile }: { onOpenDashboard: () =>
     return (
         <header className="flex flex-col lg:flex-row gap-6 items-start lg:items-end justify-between mb-8 animate-in slide-in-from-top duration-700">
             <div className="w-full lg:w-auto group cursor-default">
-                <h1 className="text-3xl md:text-5xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 uppercase mb-2 drop-shadow-[0_0_10px_rgba(0,168,255,0.5)]">
-                    {player.title}
-                </h1>
+                <div className="flex items-center gap-4 mb-2">
+                    <h1 className="text-3xl md:text-5xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-200 uppercase drop-shadow-[0_0_10px_rgba(0,168,255,0.5)]">
+                        AWAKEN : SOLO LEVELING
+                    </h1>
+                    {/* Streak Badge */}
+                    <div className="hidden md:flex flex-col items-center justify-center bg-blue-900/20 border border-blue-500/30 px-3 py-1 rounded shadow-[0_0_10px_rgba(59,130,246,0.2)]">
+                        <span className="text-[10px] text-blue-400 font-mono uppercase tracking-widest">Streak</span>
+                        <span className="text-xl font-bold text-white font-mono leading-none">{streak}</span>
+                    </div>
+                </div>
+
                 <div className="flex flex-wrap items-center gap-4 text-blue-200">
                     <span className="text-xl font-mono text-white">LVL {player.level}</span>
-                    <div className="h-3 w-32 md:w-64 bg-gray-900 rounded-full border border-blue-900 overflow-hidden relative">
+                    <div className="h-4 w-32 md:w-64 bg-gray-900 rounded-full border border-blue-900 overflow-hidden relative group">
                         <div
-                            className="h-full bg-blue-500 shadow-[0_0_15px_#3b82f6] transition-all duration-1000 ease-out relative overflow-hidden"
+                            className="h-full bg-gradient-to-r from-blue-600 via-blue-400 to-blue-300 shadow-[0_0_15px_#3b82f6] transition-all duration-1000 ease-out relative overflow-hidden"
                             style={{ width: `${xpPercentage}%` }}
                         >
                             <div className="absolute inset-0 bg-white/30 animate-[shimmer_2s_infinite]"></div>
+                        </div>
+                        {/* Text inside bar for contrast */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <span className="text-[10px] font-bold text-white/80 drop-shadow-md">
+                                {Math.floor(xpPercentage)}%
+                            </span>
                         </div>
                     </div>
                     <span className="text-xs font-mono text-blue-400">
@@ -67,6 +86,14 @@ const Header = ({ onOpenDashboard, onOpenEditProfile }: { onOpenDashboard: () =>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                {/* Quest Timer */}
+                <GlassCard className="hidden md:flex items-center gap-2 px-3 py-2 border-red-500/20 bg-red-900/10">
+                    <div className="flex flex-col items-end leading-none">
+                        <span className="text-[10px] text-red-400 font-mono tracking-widest">NEXT RESET</span>
+                        <span className="text-sm font-mono text-red-100">{timeLeft}</span>
+                    </div>
+                </GlassCard>
+
                 <GlassCard className="flex items-center gap-3 px-4 py-2 border-yellow-500/20 bg-yellow-500/5">
                     <Coins className="text-yellow-400 w-5 h-5 drop-shadow-[0_0_8px_rgba(250,204,21,0.5)]" />
                     <span className="text-lg font-mono text-yellow-100">{player.gold}</span>
@@ -109,55 +136,23 @@ const Header = ({ onOpenDashboard, onOpenEditProfile }: { onOpenDashboard: () =>
     );
 };
 
-const IntegrationsPanel = () => {
-    const { signals } = useGame();
-
-    return (
-        <GlassCard className="h-full">
-            <h2 className="text-blue-400 text-sm font-mono tracking-widest mb-4 border-b border-blue-500/20 pb-2 flex justify-between items-center">
-                SYSTEM INTEGRATIONS <span className="text-green-400 text-[10px] animate-pulse">● ONLINE</span>
-            </h2>
-
-            <div className="space-y-3">
-                {/* Create Meet */}
-                <button
-                    onClick={() => { playSystemSound('CLICK'); createGoogleMeeting(); }}
-                    className="w-full flex items-center gap-3 p-2 rounded hover:bg-white/5 transition-all text-sm text-gray-300 border border-transparent hover:border-blue-500/30 group"
-                >
-                    <div className="p-2 bg-blue-600/20 rounded-full text-blue-400 group-hover:scale-110 transition-transform">
-                        <Video size={16} />
-                    </div>
-                    <span>Instant Dungeon (Meet)</span>
-                </button>
-
-                {/* Signals (Gmail) */}
-                {signals.length > 0 ? signals.map((sig, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-2 rounded bg-red-500/10 border border-red-500/20 text-sm text-gray-300 animate-in slide-in-from-left duration-500">
-                        <div className="p-2 bg-red-600/20 rounded-full text-red-400 animate-pulse">
-                            <Mail size={16} />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="font-bold text-red-200">{sig.count} Signals</span>
-                            <span className="text-xs text-red-400/70">Unread Gmails</span>
-                        </div>
-                    </div>
-                )) : (
-                    <div className="flex items-center gap-3 p-2 text-sm text-gray-500 italic opacity-50">
-                        <div className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
-                        <span>No signals detected.</span>
-                    </div>
-                )}
-            </div>
-        </GlassCard>
-    );
-}
-
 const GameContent = () => {
     const { player, quests, inventory, buyItem, addItemToShop, session, loading } = useGame();
+    const { signals } = useGame();
+
+
 
     // Modals
     const [isAdding, setIsAdding] = useState(false);
     const [dashboardOpen, setDashboardOpen] = useState(false);
+
+    // System Apps State
+    const [activeSystemApp, setActiveSystemApp] = useState<'NONE' | 'MAIL' | 'CALENDAR' | 'NOTES'>('NONE');
+
+    const handleOpenApp = (app: 'MAIL' | 'CALENDAR' | 'NOTES') => {
+        setActiveSystemApp(app);
+    };
+
     const [editProfileOpen, setEditProfileOpen] = useState(false);
     const [levelUpModalOpen, setLevelUpModalOpen] = useState(false);
     const [buyTarget, setBuyTarget] = useState<RewardItem | null>(null);
@@ -174,14 +169,74 @@ const GameContent = () => {
     const [isAppraising, setIsAppraising] = useState(false);
 
     // Watch for Level Up
+    const startUpRef = React.useRef(true);
+
     useEffect(() => {
+        if (loading) return;
+
+        if (startUpRef.current) {
+            setPrevLevel(player.level);
+            startUpRef.current = false;
+            return;
+        }
+
         if (player.level > prevLevel) {
             setLevelUpModalOpen(true);
             setPrevLevel(player.level);
         } else if (player.level !== prevLevel) {
             setPrevLevel(player.level);
         }
-    }, [player.level, prevLevel]);
+    }, [player.level, prevLevel, loading]);
+
+    // --- Streak Calculation ---
+    const streak = useMemo(() => {
+        let currentStreak = 0;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Create a map of dates with completed quests
+        const completedDates = new Set(
+            quests
+                .filter(q => q.status === 'COMPLETED' && q.completedAt)
+                .map(q => new Date(q.completedAt!).toDateString())
+        );
+
+        // Check consecutive days backwards from yesterday (or today if completed today)
+        let checkDate = new Date(today);
+
+        // If we haven't completed anything today yet, start checking from yesterday
+        if (!completedDates.has(checkDate.toDateString())) {
+            checkDate.setDate(checkDate.getDate() - 1);
+        }
+
+        while (completedDates.has(checkDate.toDateString())) {
+            currentStreak++;
+            checkDate.setDate(checkDate.getDate() - 1);
+        }
+
+        return currentStreak;
+    }, [quests]);
+
+    // --- Countdown Timer ---
+    const [timeLeft, setTimeLeft] = useState('');
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+
+            const diff = tomorrow.getTime() - now.getTime();
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            setTimeLeft(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
 
     // --- Date Helpers ---
     const isToday = (d: Date) => {
@@ -294,10 +349,12 @@ const GameContent = () => {
     };
 
     return (
-        <div className="min-h-screen pb-24 md:pb-8 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-[#0a0a12] to-[#0a0a12]">
+        <><div className="min-h-screen pb-24 md:pb-8 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-[#0a0a12] to-[#0a0a12]">
             <Header
                 onOpenDashboard={() => { playSystemSound('CLICK'); setDashboardOpen(true); }}
                 onOpenEditProfile={() => { playSystemSound('CLICK'); setEditProfileOpen(true); }}
+                streak={streak}
+                timeLeft={timeLeft}
             />
 
             {levelUpModalOpen && (
@@ -306,6 +363,24 @@ const GameContent = () => {
 
             {dashboardOpen && (
                 <HunterDashboard onClose={() => setDashboardOpen(false)} />
+            )}
+
+            {activeSystemApp === 'MAIL' && (
+                <SystemAppModal title="INTEL LOGS" icon={<Mail />} onClose={() => setActiveSystemApp('NONE')}>
+                    <MailIntel />
+                </SystemAppModal>
+            )}
+
+            {activeSystemApp === 'CALENDAR' && (
+                <SystemAppModal title="TIMELINE" icon={<CalendarDays />} onClose={() => setActiveSystemApp('NONE')}>
+                    <CalendarInterface />
+                </SystemAppModal>
+            )}
+
+            {activeSystemApp === 'NOTES' && (
+                <SystemAppModal title="NOTES" icon={<List />} onClose={() => setActiveSystemApp('NONE')}>
+                    <NotesInterface />
+                </SystemAppModal>
             )}
 
             {editProfileOpen && (
@@ -323,36 +398,16 @@ const GameContent = () => {
                     confirmText="PURCHASE"
                     icon={<ShoppingCart size={32} className="text-yellow-400" />}
                     onConfirm={confirmBuy}
-                    onCancel={() => setBuyTarget(null)}
-                />
+                    onCancel={() => setBuyTarget(null)} />
             )}
 
+            <SystemDock onOpenApp={handleOpenApp} />
+
             {/* Main Grid Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="w-full">
 
-                {/* Left Column (Stats & Alerts) - 4 Cols Desktop */}
-                <div className="lg:col-span-4 flex flex-col gap-6 animate-in slide-in-from-left duration-700 delay-100">
-                    <GlassCard glow className="min-h-[350px] relative overflow-hidden group">
-                        <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                        <h2 className="text-blue-400 text-sm font-mono tracking-widest mb-4 border-b border-blue-500/20 pb-2">
-                            PLAYER ATTRIBUTES
-                        </h2>
-                        <StatRadar stats={player.attributes} />
-                        <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-mono text-gray-400">
-                            {Object.entries(player.attributes).map(([k, v]) => (
-                                <div key={k} className="flex justify-between border-b border-gray-800/50 pb-1 hover:text-blue-200 transition-colors cursor-default">
-                                    <span>{k.toUpperCase()}</span>
-                                    <span className="text-blue-300 font-bold">{v}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </GlassCard>
-
-                    <IntegrationsPanel />
-                </div>
-
-                {/* Center/Right Column (Quests/Shop) - 8 Cols Desktop */}
-                <div className="lg:col-span-8 animate-in slide-in-from-right duration-700 delay-200">
+                {/* Center/Right Column (Quests/Shop) - Now Full Width */}
+                <div className="animate-in slide-in-from-bottom duration-700 delay-200">
                     <div className="flex justify-between items-center mb-6 border-b border-blue-900/50 pb-1">
                         <div className="flex gap-6">
                             <button
@@ -374,44 +429,44 @@ const GameContent = () => {
                         <div className="space-y-4">
 
                             {/* Date Navigation & View Toggle */}
-                            <GlassCard className="flex flex-col md:flex-row gap-4 justify-between items-center p-3 bg-blue-950/20">
+                            <GlassCard className="flex flex-col md:flex-row gap-4 justify-between items-center p-4 bg-blue-950/30 border-blue-500/20">
                                 {/* Date Nav */}
-                                <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-start">
-                                    <button onClick={() => shiftDate(-1)} className="p-1 hover:bg-blue-500/20 rounded text-blue-400"><ChevronLeft size={20} /></button>
+                                <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
+                                    <button onClick={() => shiftDate(-1)} className="p-2 hover:bg-blue-500/20 rounded-full text-blue-400 transition-colors"><ChevronLeft size={24} /></button>
 
-                                    <div className="flex flex-col items-center mx-2 w-32">
-                                        <span className={`text-sm font-bold tracking-widest font-mono ${isToday(selectedDate) ? 'text-blue-300' : 'text-gray-400'}`}>
-                                            {isToday(selectedDate) ? 'TODAY' : selectedDate.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}
+                                    <div className="flex flex-col items-center mx-4 min-w-[180px]">
+                                        <span className={`text-2xl md:text-3xl font-bold tracking-widest font-mono ${isToday(selectedDate) ? 'text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-white drop-shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'text-gray-400'}`}>
+                                            {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
                                         </span>
-                                        <span className="text-xs text-gray-500">
-                                            {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        <span className="text-sm text-blue-400/80 font-mono tracking-[0.2em] uppercase">
+                                            {isToday(selectedDate) ? 'TODAY' : selectedDate.toLocaleDateString('en-US', { weekday: 'long' })} {selectedDate.getFullYear()}
                                         </span>
                                     </div>
 
-                                    <button onClick={() => shiftDate(1)} className="p-1 hover:bg-blue-500/20 rounded text-blue-400"><ChevronRight size={20} /></button>
+                                    <button onClick={() => shiftDate(1)} className="p-2 hover:bg-blue-500/20 rounded-full text-blue-400 transition-colors"><ChevronRight size={24} /></button>
 
                                     {!isToday(selectedDate) && (
-                                        <button onClick={goToToday} className="ml-2 text-[10px] border border-blue-500/50 px-2 py-1 rounded text-blue-400 hover:bg-blue-500/20">
+                                        <button onClick={goToToday} className="ml-4 text-xs border border-blue-500/50 px-3 py-1 rounded-full text-blue-300 hover:bg-blue-500/20 transition-all font-mono">
                                             JUMP TO TODAY
                                         </button>
                                     )}
                                 </div>
 
                                 {/* View Switcher */}
-                                <div className="flex bg-black/40 p-1 rounded border border-blue-900/30">
+                                <div className="flex bg-black/40 p-1.5 rounded-lg border border-blue-900/40">
                                     <button
                                         onClick={() => { playSystemSound('CLICK'); setViewMode('DAILY'); }}
-                                        className={`p-1.5 rounded transition-all ${viewMode === 'DAILY' ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                                        className={`p-2 rounded-md transition-all ${viewMode === 'DAILY' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-gray-500 hover:text-gray-300'}`}
                                         title="Daily View"
                                     >
-                                        <List size={16} />
+                                        <List size={20} />
                                     </button>
                                     <button
                                         onClick={() => { playSystemSound('CLICK'); setViewMode('WEEKLY'); }}
-                                        className={`p-1.5 rounded transition-all ${viewMode === 'WEEKLY' ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                                        className={`p-2 rounded-md transition-all ${viewMode === 'WEEKLY' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/50' : 'text-gray-500 hover:text-gray-300'}`}
                                         title="Weekly Matrix"
                                     >
-                                        <CalendarDays size={16} />
+                                        <CalendarDays size={20} />
                                     </button>
                                 </div>
                             </GlassCard>
@@ -474,8 +529,7 @@ const GameContent = () => {
                                         value={newItemName}
                                         onChange={(e) => setNewItemName(e.target.value)}
                                         placeholder="e.g., Watch an Episode, Buy Coffee..."
-                                        className="flex-1 bg-black/30 border border-yellow-900/50 rounded px-4 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500"
-                                    />
+                                        className="flex-1 bg-black/30 border border-yellow-900/50 rounded px-4 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500" />
                                     <button
                                         type="submit"
                                         disabled={isAppraising}
@@ -506,13 +560,10 @@ const GameContent = () => {
                                     </GlassCard>
                                 ))}
                             </div>
-                        </div>
-                    )}
+                        </div>)}
                 </div>
             </div>
-
-            <SystemInterface />
-        </div>
+        </div><SystemInterface /></>
     );
 };
 
