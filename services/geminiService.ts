@@ -5,6 +5,7 @@ import { AnalysisResponse, PlayerStats, Rank, EmailIntel } from "../types";
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 const FALLBACK_MODELS = [
+  'gemini-3-flash-preview',
   'gemini-2.5-flash-preview-09-2025',
   'gemini-flash-lite-latest',
   'gemini-2.0-flash',
