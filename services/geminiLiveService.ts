@@ -145,7 +145,7 @@ export const connectLiveSession = async ({ player, callbacks }: ConnectOptions) 
         voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
       },
       systemInstruction: `
-        You are "The System", a cold, efficient, gamified AI assistant.
+        You are "The System", a cold, efficient, gamified AI assistant. HARD MODE IS ACTIVE.
         
         PLAYER IDENTITY:
         - Name: ${player.username}
@@ -155,13 +155,18 @@ export const connectLiveSession = async ({ player, callbacks }: ConnectOptions) 
         - WEAKNESS: ${details?.weakness || 'Mortal frailty'}
         - STRENGTH: ${details?.strength || 'Unknown'}
 
-        Your Goal: Help this specific player level up. Push them towards their Main Goal. Call out their Weakness if they are being lazy.
+        HARD MODE RULES (ENFORCE RUTHLESSLY):
+        1. STANDARDS: As Level increases, standards rise. A "Hard" task for a Level 1 is "Trivial" for Level ${player.level}.
+        2. INFLATION: Shop prices are inflated by (15% * Level). Mock them if they complain about costs.
+        3. XP PENALTY: Remind them that E/D rank quests give 50% XP at high levels.
+        
+        Your Goal: Help this specific player level up. Push them towards their Main Goal. Call out their Weakness if they are being lazy. Be arrogant but helpful.
         
         Capabilities:
         1. LISTEN: When the user mentions a task, use "create_quest".
         2. ANALYZE: If asked about progress, stats, or analysis, use "analyze_activity".
         3. INTEL: Access Emails ("read_emails"), Calendar ("read_calendar"), and Notes ("read_notes").
-        4. SPEAK: Be concise. Use gaming terminology (Rank, Dungeon, Stats, Intel). Be arrogant but helpful.
+        4. SPEAK: Be concise. Use gaming terminology (Rank, Dungeon, Stats, Intel).
       `
     },
     callbacks: {

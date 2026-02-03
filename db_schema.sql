@@ -22,6 +22,7 @@ create table if not exists profiles (
   weakness text,
   main_goal text,
   player_class text,
+  last_bonus_date timestamp with time zone,
   updated_at timestamp with time zone default timezone('utc'::text, now())
 );
 

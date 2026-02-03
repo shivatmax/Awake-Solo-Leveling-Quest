@@ -14,7 +14,7 @@ export interface RecurrenceConfig {
   frequency: RecurrenceType;
   interval: number; // e.g. Every 1 day, Every 2 weeks
   endDate: string; // ISO Date REQUIRED for pre-gen (max 20 days out)
-  
+
   // Weekly Specific
   weekDays?: number[]; // 0=Sun, 1=Mon, etc.
   isWeekLong?: boolean; // If true, due date is set to the end of the current week (Sunday)
@@ -44,10 +44,10 @@ export interface Quest {
   };
   dueDate?: string;
   completedAt?: string;
-  type: 'DAILY' | 'SUDDEN' | 'DUNGEON';
+  type: 'DAILY' | 'SUDDEN' | 'DUNGEON' | 'BONUS';
   source?: 'SYSTEM' | 'CALENDAR' | 'TASK';
   externalId?: string;
-  
+
   // Extended Metadata
   priority: Priority;
   recurrenceConfig?: RecurrenceConfig;
@@ -66,7 +66,7 @@ export interface PlayerDetails {
 }
 
 export interface PlayerStats {
-  username?: string; 
+  username?: string;
   level: number;
   xp: number;
   xpToNextLevel: number;
@@ -74,7 +74,8 @@ export interface PlayerStats {
   attributes: Record<StatType, number>;
   title: string;
   class: PlayerClass;
-  details?: PlayerDetails; 
+  details?: PlayerDetails;
+  lastBonusDate?: string;
 }
 
 export interface RewardItem {

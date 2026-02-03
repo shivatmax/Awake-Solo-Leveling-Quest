@@ -11,7 +11,7 @@ import { Login } from './components/Auth/Login';
 import { Onboarding } from './components/Auth/Onboarding';
 import { HunterDashboard } from './components/Dashboard/HunterDashboard';
 import { Quest, RewardItem, Priority, RecurrenceType, Rank } from './types';
-import { Plus, ShoppingBag, Loader2, Coins, LogOut, RefreshCw, Video, Mail, User, LayoutGrid, ShoppingCart, Filter, ArrowUpDown, ChevronLeft, ChevronRight, CalendarDays, List } from 'lucide-react';
+import { Plus, ShoppingBag, Loader2, Coins, LogOut, RefreshCw, Video, Mail, User, LayoutGrid, ShoppingCart, Filter, ArrowUpDown, ChevronLeft, ChevronRight, CalendarDays, List, Trash2, Sparkles, ArrowRight } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { supabase } from './lib/supabaseClient';
 import { createGoogleMeeting } from './services/googleService';
@@ -137,10 +137,8 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
 };
 
 const GameContent = () => {
-    const { player, quests, inventory, buyItem, addItemToShop, session, loading } = useGame();
+    const { player, quests, inventory, buyItem, addItemToShop, removeItemFromShop, session, loading, penaltyReport, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest } = useGame();
     const { signals } = useGame();
-
-
 
     // Modals
     const [isAdding, setIsAdding] = useState(false);
@@ -156,6 +154,7 @@ const GameContent = () => {
     const [editProfileOpen, setEditProfileOpen] = useState(false);
     const [levelUpModalOpen, setLevelUpModalOpen] = useState(false);
     const [buyTarget, setBuyTarget] = useState<RewardItem | null>(null);
+    const [deleteItemTarget, setDeleteItemTarget] = useState<RewardItem | null>(null);
 
     const [activeTab, setActiveTab] = useState<'QUESTS' | 'SHOP'>('QUESTS');
     const [viewMode, setViewMode] = useState<'DAILY' | 'WEEKLY'>('DAILY');
@@ -348,6 +347,14 @@ const GameContent = () => {
         }
     };
 
+    const confirmDeleteItem = async () => {
+        if (deleteItemTarget) {
+            playSystemSound('CONSUME');
+            await removeItemFromShop(deleteItemTarget.id);
+            setDeleteItemTarget(null);
+        }
+    };
+
     return (
         <><div className="min-h-screen pb-24 md:pb-8 p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/10 via-[#0a0a12] to-[#0a0a12]">
             <Header
@@ -401,13 +408,129 @@ const GameContent = () => {
                     onCancel={() => setBuyTarget(null)} />
             )}
 
+            {deleteItemTarget && (
+                <ConfirmModal
+                    title="REMOVE ITEM"
+                    message={`Are you sure you want to remove "${deleteItemTarget.name}" from the shop?`}
+                    confirmText="REMOVE"
+                    icon={<Trash2 size={32} className="text-red-400" />}
+                    onConfirm={confirmDeleteItem}
+                    onCancel={() => setDeleteItemTarget(null)}
+                />
+            )}
+
+            {penaltyReport && (
+                <div onClick={clearPenaltyReport} className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div onClick={e => e.stopPropagation()} className="bg-[linear-gradient(135deg,_#1a1010_0%,_#000_100%)] border border-red-900/50 w-full max-w-md p-6 rounded-lg relative shadow-[0_0_50px_rgba(220,38,38,0.3)]">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-red-600 shadow-[0_0_10px_#dc2626]"></div>
+
+                        <div className="flex flex-col items-center text-center mb-6">
+                            <div className="p-3 bg-red-900/20 rounded-full mb-3 border border-red-500/30">
+                                <ArrowUpDown size={32} className="text-red-500 rotate-180" />
+                            </div>
+                            <h2 className="text-2xl font-bold text-red-500 tracking-wider">PENALTY APPLIED</h2>
+                            <p className="text-gray-400 text-sm font-mono mt-1">FAILURE TO COMPLETE {penaltyReport.quests.length} OBJECTIVES</p>
+                        </div>
+
+                        <div className="bg-black/40 rounded border border-red-900/30 p-4 mb-6 max-h-[200px] overflow-y-auto">
+                            {penaltyReport.quests.map(q => (
+                                <div key={q.id} className="flex justify-between items-center py-2 border-b border-red-900/20 last:border-0">
+                                    <span className="text-gray-300 truncate max-w-[70%]">{q.title}</span>
+                                    <span className="text-xs font-mono text-red-400 border border-red-900/50 px-1 rounded">{q.rank} RANK</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 mb-6">
+                            <div className="bg-red-950/20 border border-red-900/30 p-3 rounded text-center">
+                                <div className="text-xs text-red-400 font-mono mb-1">XP LOST</div>
+                                <div className="text-xl font-bold text-red-200">-{penaltyReport.split.xp}</div>
+                            </div>
+                            <div className="bg-red-950/20 border border-red-900/30 p-3 rounded text-center">
+                                <div className="text-xs text-red-400 font-mono mb-1">GOLD LOST</div>
+                                <div className="text-xl font-bold text-red-200">-{penaltyReport.split.gold}</div>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={clearPenaltyReport}
+                            className="w-full py-3 bg-red-600/20 hover:bg-red-600/30 border border-red-500/50 text-red-100 font-bold tracking-widest rounded transition-all active:scale-95"
+                        >
+                            ACKNOWLEDGE
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* BONUS QUEST MODAL */}
+            {bonusQuestProposal && (
+                <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-500">
+                    <div className="bg-[linear-gradient(135deg,_#0f172a_0%,_#000_100%)] border-2 border-blue-500/50 w-full max-w-lg p-1 rounded-lg shadow-[0_0_80px_rgba(59,130,246,0.4)] relative">
+                        <div className="border border-blue-500/20 rounded p-6 h-full relative overflow-hidden">
+                            {/* Background Decor */}
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 blur-[50px] rounded-full pointer-events-none" />
+
+                            <div className="text-center mb-6 relative z-10">
+                                <div className="inline-block p-3 rounded-full bg-blue-900/20 border border-blue-500/50 mb-3 shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+                                    <Sparkles className="w-8 h-8 text-blue-400 animate-pulse" />
+                                </div>
+                                <div className="text-blue-400 text-xs font-mono tracking-[0.3em] mb-1">SYSTEM NOTIFICATION</div>
+                                <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-white to-blue-300 drop-shadow-[0_0_10px_rgba(59,130,246,0.8)]">
+                                    BONUS QUEST
+                                </h2>
+                            </div>
+
+                            <div className="space-y-6 relative z-10">
+                                <div className="text-center">
+                                    <h3 className="text-xl font-bold text-white mb-2">{bonusQuestProposal.title}</h3>
+                                    <p className="text-blue-200/80 italic leading-relaxed">
+                                        "{bonusQuestProposal.description}"
+                                    </p>
+                                </div>
+
+                                <div className="flex justify-center gap-4">
+                                    <div className="bg-blue-950/40 border border-blue-500/30 px-4 py-2 rounded text-center min-w-[100px]">
+                                        <div className="text-[10px] text-blue-400 font-mono tracking-wider">DIFFICULTY</div>
+                                        <div className={`text-2xl font-black ${bonusQuestProposal.rank === 'S' ? 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]' : 'text-yellow-400'}`}>
+                                            {bonusQuestProposal.rank}-RANK
+                                        </div>
+                                    </div>
+                                    <div className="bg-blue-950/40 border border-blue-500/30 px-4 py-2 rounded text-center min-w-[100px]">
+                                        <div className="text-[10px] text-blue-400 font-mono tracking-wider">REWARDS</div>
+                                        <div className="text-sm font-bold text-white">
+                                            {bonusQuestProposal.rewards.xp} XP / {bonusQuestProposal.rewards.gold} G
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4 mt-8">
+                                    <button
+                                        onClick={rejectBonusQuest}
+                                        className="py-3 px-4 bg-gray-800/50 hover:bg-gray-800/80 border border-gray-700/50 text-gray-400 font-bold tracking-wider rounded transition-all hover:text-white"
+                                    >
+                                        DECLINE
+                                    </button>
+                                    <button
+                                        onClick={acceptBonusQuest}
+                                        className="py-3 px-4 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500 text-blue-200 font-bold tracking-wider rounded transition-all shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] active:scale-95 flex items-center justify-center gap-2"
+                                    >
+                                        <span>ACCEPT</span>
+                                        <ArrowRight className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <SystemDock onOpenApp={handleOpenApp} />
 
             {/* Main Grid Layout */}
             <div className="w-full">
 
                 {/* Center/Right Column (Quests/Shop) - Now Full Width */}
-                <div className="animate-in slide-in-from-bottom duration-700 delay-200">
+                <div className="animate-in slide-in-from-bottom duration-700 delay-200 px-2 md:px-12 lg:px-32">
                     <div className="flex justify-between items-center mb-6 border-b border-blue-900/50 pb-1">
                         <div className="flex gap-6">
                             <button
@@ -543,9 +666,16 @@ const GameContent = () => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {inventory.map(item => (
-                                    <GlassCard key={item.id} className="flex flex-col justify-between border-yellow-500/20 min-h-[140px] hover:border-yellow-500/50 transition-colors group">
+                                    <GlassCard key={item.id} className="flex flex-col justify-between border-yellow-500/20 min-h-[140px] hover:border-yellow-500/50 transition-colors group relative">
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); setDeleteItemTarget(item); }}
+                                            className="absolute top-2 right-2 text-gray-600 hover:text-red-400 transition-colors opacity-40 hover:opacity-100"
+                                            title="Remove from Shop"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
                                         <div>
-                                            <div className="flex justify-between items-start mb-2">
+                                            <div className="flex justify-between items-start mb-2 pr-6">
                                                 <h4 className="font-bold text-white line-clamp-1 group-hover:text-yellow-100 transition-colors">{item.name}</h4>
                                                 <span className="text-yellow-400 font-mono whitespace-nowrap">{item.cost} G</span>
                                             </div>

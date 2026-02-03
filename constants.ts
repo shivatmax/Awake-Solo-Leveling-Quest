@@ -20,7 +20,7 @@ export const INITIAL_STATS: Record<StatType, number> = {
 };
 
 export const LEVEL_CALC_CONSTANT = 100;
-export const LEVEL_EXPONENT = 1.5;
+export const LEVEL_EXPONENT = 1.8;
 
 export const RANK_COLORS: Record<Rank, string> = {
   'E': 'text-gray-400 border-gray-400 shadow-gray-900',

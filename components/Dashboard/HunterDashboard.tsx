@@ -95,22 +95,24 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
             <div className="w-full max-w-7xl h-[95vh] flex flex-col gap-4 relative">
 
                 {/* Header / Nav */}
-                <div className="flex justify-between items-center border-b border-blue-900/50 pb-4">
+                <div className="flex justify-between items-center border-b border-blue-900/50 pb-4 shrink-0">
                     <div className="flex items-center gap-4">
                         <div className="p-3 bg-blue-600/20 rounded-lg border border-blue-500/50">
-                            {classInfo ? <span className="text-2xl">{classInfo.icon}</span> : <User className="text-blue-400" />}
+                            {classInfo ? <span className="text-2xl">{classInfo.icon}</span> : <Activity size={24} className="text-blue-400" />}
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold font-mono tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white uppercase">
+                            <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white tracking-widest font-mono uppercase">
                                 {player.username || 'HUNTER'}
-                            </h1>
-                            <div className="flex gap-4 text-xs font-mono text-gray-400 uppercase tracking-widest">
-                                <span className="text-blue-300">Class: {player.class}</span>
-                                <span>Level: {player.level}</span>
-                                <span>Title: {player.title}</span>
+                            </h2>
+                            <div className="flex items-center gap-3">
+                                <span className="text-xs text-blue-400/80 font-mono tracking-widest">LVL {player.level} • {player.class}</span>
+                                <span className="text-[10px] bg-red-900/40 text-red-500 px-2 py-0.5 rounded border border-red-500/30 animate-pulse tracking-widest">
+                                    HARD MODE
+                                </span>
                             </div>
                         </div>
                     </div>
+
                     <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
                         <X className="text-gray-400 hover:text-white" />
                     </button>
@@ -310,7 +312,7 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
                     </div>
                 </div>
 
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };

@@ -28,6 +28,7 @@ export const analyzeQuest = async (
     - Fatal Weakness: "${details?.weakness || 'Unknown'}"
     - Greatest Strength: "${details?.strength || 'Unknown'}"
     - Current Class: ${playerStats.class}
+    - Current Level: ${playerStats.level}
 
     Task: Analyze the user's input task and convert it into a Quest.
     User Input: "${taskDescription}"
@@ -35,6 +36,7 @@ export const analyzeQuest = async (
 
     Rules:
     1. Assign a Rank (E, D, C, B, A, S) based on difficulty AND relevance to the Player's Goal/Weakness.
+       - IMPORTANT: Scale standards with Level. A 'B' rank task at Level 1 is only 'D' rank at Level 10.
        - If the task directly attacks their Weakness or advances their Main Goal significantly, bump the Rank UP.
        - E: Trivial (Taking out trash, drinking water)
        - D: Routine (Emails, 30 min chore)
@@ -94,17 +96,19 @@ export const appraiseItem = async (itemName: string, playerStats: PlayerStats): 
     The user wants to buy a reward: "${itemName}".
     
     PLAYER CONTEXT:
+    - Level: ${playerStats.level}
     - Main Goal: "${details?.mainGoal}"
     - Weakness: "${details?.weakness}"
     - Current Gold: ${playerStats.gold} (Note: E-Rank quest = 20g, D-Rank = 50g).
 
     PRICING RULES (STRICT/HARD MODE):
     1. Rewards are distractions. Make them expensive.
-    2. IF the item feeds their Weakness (e.g., they want "Cheat Meal" but goal is "Lose Weight", or "Video Games" but weakness is "Procrastination"): TRIPLE THE PRICE.
-    3. A "10 minute scroll/reel" is a dopamine hit. Cost should be at least 100 Gold (Requires 2-5 real life tasks to earn).
-    4. A "Cheat Meal" or significant break should be 500+ Gold.
-    5. Be arrogant. Scold them if the reward counteracts their goals.
-
+    2. INFLATION: Multiply base cost by (1 + Level * 0.15). The higher the level, the more expensive "distractions" become.
+    3. IF the item feeds their Weakness (e.g., they want "Cheat Meal" but goal is "Lose Weight", or "Video Games" but weakness is "Procrastination"): TRIPLE THE PRICE.
+    4. A "10 minute scroll/reel" is a dopamine hit. Base cost 100g -> at Level 10 it should be ~250g.
+    5. A "Cheat Meal" or significant break should be 500g+ Base.
+    6. Be arrogant. Scold them if the reward counteracts their goals.
+    
     Output JSON only.
   `;
 
@@ -174,5 +178,88 @@ export const batchAnalyzeEmails = async (
   } catch (e) {
     console.error("Email batch analysis failed", e);
     return [];
+  }
+};
+
+
+export const generateBonusQuest = async (player: PlayerStats, recentFailures: string[]): Promise<any> => {
+  const details = player.details;
+
+  const prompt = `
+    Role: You are THE SYSTEM, the harsh architect of the player's growth.
+    
+    PLAYER PROFILE:
+    - Name: ${player.username}
+    - Class: ${player.class}
+    - Level: ${player.level}
+    - Goal: "${details?.mainGoal || 'Unknown'}"
+    - Weakness: "${details?.weakness || 'Unknown'}"
+    - Strength: "${details?.strength || 'Unknown'}"
+    - Attributes: ${JSON.stringify(player.attributes)}
+
+    CONTEXT:
+    The player has recently failed these tasks: ${recentFailures.length > 0 ? recentFailures.join(', ') : 'None'}.
+    
+    GENERATE ONE "BONUS QUEST":
+    1. Difficulty MUST be 'A' (Severe) or 'S' (Impossible). NO MERCY.
+    2. Since player is Level ${player.level}, standards are high. This must be genuinely difficult for them.
+    3. Logic: Attack their weakness directly OR force a massive step towards their goal.
+    4. If they have recent failures, the quest should be a "Redemption Arc" related to those failures.
+    5. Provide specific Attribute Buffs that are high value (e.g. +5 to +10).
+
+    OUTPUT SCHEMA (JSON Only):
+    {
+      "title": "Short, Epic Title",
+      "description": "Ruthless description of what must be done.",
+      "rank": "A" | "S",
+      "rewards": {
+        "xp": number (High amount, e.g. 500-2000),
+        "gold": number (High amount, e.g. 500-2000),
+        "attributes": [{"stat": string, "value": number}]
+      }
+    }
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: ANALYSIS_MODEL,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            description: { type: Type.STRING },
+            rank: { type: Type.STRING, enum: ['A', 'S'] },
+            rewards: {
+              type: Type.OBJECT,
+              properties: {
+                xp: { type: Type.INTEGER },
+                gold: { type: Type.INTEGER },
+                attributes: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      stat: { type: Type.STRING },
+                      value: { type: Type.INTEGER }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    return null;
+  } catch (e) {
+    console.error("Bonus Quest Generation Failed:", e);
+    return null;
   }
 };
