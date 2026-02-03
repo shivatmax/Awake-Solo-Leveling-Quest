@@ -11,6 +11,13 @@ const FALLBACK_MODELS = [
   'gemini-2.0-flash',
 ];
 
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODELS = [
+  'openai/gpt-oss-120b',
+  'moonshotai/kimi-k2-instruct-0905',
+  'groq/compound',
+];
+
 /**
  * Helper to retry Gemini calls with fallback models on error (like 429).
  */
@@ -31,12 +38,78 @@ const callGeminiWithFallback = async (prompt: string, schema: any): Promise<any>
         return JSON.parse(response.text);
       }
     } catch (e: any) {
-      console.warn(`Model ${model} failed:`, e.message || e);
-      // If it's the last model, throw the error to be handled by caller
+      console.warn(`Gemini Model ${model} failed:`, e.message || e);
       if (model === FALLBACK_MODELS[FALLBACK_MODELS.length - 1]) {
         throw e;
       }
-      // Otherwise loop to next model
+    }
+  }
+};
+
+/**
+ * Helper to call Groq API when Gemini fails.
+ */
+const callGroqWithFallback = async (prompt: string, schema: any): Promise<any> => {
+  if (!GROQ_API_KEY) {
+    throw new Error("GROQ_API_KEY not found");
+  }
+
+  for (const model of GROQ_MODELS) {
+    try {
+      console.log(`Trying Groq Model: ${model}`);
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${GROQ_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: model,
+          messages: [
+            {
+              role: "system",
+              content: `You are 'The System'. Respond ONLY with a valid JSON object matching this schema: ${JSON.stringify(schema)}. No conversational filler.`
+            },
+            {
+              role: "user",
+              content: prompt
+            }
+          ],
+          response_format: { type: "json_object" },
+          temperature: 0.1
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error?.message || "Groq API error");
+      }
+
+      const data = await response.json();
+      const content = data.choices[0].message.content;
+      return JSON.parse(content);
+    } catch (e: any) {
+      console.warn(`Groq Model ${model} failed:`, e.message || e);
+      if (model === GROQ_MODELS[GROQ_MODELS.length - 1]) {
+        throw e;
+      }
+    }
+  }
+};
+
+/**
+ * Unified AI call that tries Gemini first, then falls back to Groq.
+ */
+const callAIWithFallback = async (prompt: string, schema: any): Promise<any> => {
+  try {
+    return await callGeminiWithFallback(prompt, schema);
+  } catch (geminiError) {
+    console.warn("All Gemini models failed. Falling back to Groq...");
+    try {
+      return await callGroqWithFallback(prompt, schema);
+    } catch (groqError) {
+      console.error("Groq fallback also failed:", groqError);
+      throw groqError;
     }
   }
 };
@@ -102,9 +175,14 @@ export const analyzeQuest = async (
   };
 
   try {
-    return await callGeminiWithFallback(prompt, schema);
+    const raw = await callAIWithFallback(prompt, schema);
+    return {
+      rank: raw.rank || 'E',
+      statImpact: raw.statImpact || raw.stat_impact || [{ stat: 'Discipline', value: 1 }],
+      reasoning: raw.reasoning || "Analysis complete."
+    };
   } catch (error) {
-    console.error("Gemini Analysis Final Fail:", error);
+    console.error("Analysis Final Fail:", error);
     return {
       rank: 'E',
       statImpact: [{ stat: 'Discipline', value: 1 }],
@@ -146,7 +224,11 @@ export const appraiseItem = async (itemName: string, playerStats: PlayerStats): 
   };
 
   try {
-    return await callGeminiWithFallback(prompt, schema);
+    const raw = await callAIWithFallback(prompt, schema);
+    return {
+      cost: typeof raw.cost === 'number' ? raw.cost : 150,
+      reasoning: raw.reasoning || "Taxes are mandatory."
+    };
   } catch (e) {
     return { cost: 100, reasoning: "System offline. Standard tax applied." };
   }
@@ -179,7 +261,8 @@ export const batchAnalyzeEmails = async (
   };
 
   try {
-    return await callGeminiWithFallback(prompt, schema);
+    const raw = await callAIWithFallback(prompt, schema);
+    return Array.isArray(raw) ? raw : [];
   } catch (e) {
     console.error("Email batch analysis failed", e);
     return [];
@@ -252,7 +335,17 @@ export const generateBonusQuest = async (player: PlayerStats, recentFailures: st
   };
 
   try {
-    return await callGeminiWithFallback(prompt, schema);
+    const raw = await callAIWithFallback(prompt, schema);
+    return {
+      title: raw.title || "SYSTEM RECOVERY QUEST",
+      description: raw.description || "Link synchronization required.",
+      rank: raw.rank || 'A',
+      rewards: {
+        xp: raw.rewards?.xp || 500,
+        gold: raw.rewards?.gold || 500,
+        attributes: raw.rewards?.attributes || raw.attributes || [{ stat: 'Discipline', value: 5 }]
+      }
+    };
   } catch (e) {
     console.error("Bonus Quest Generation Failed:", e);
     return null;

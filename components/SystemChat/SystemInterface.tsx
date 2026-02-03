@@ -71,7 +71,7 @@ export const SystemInterface: React.FC = () => {
                 if (args.daysCount) {
                     const d = new Date();
                     d.setDate(d.getDate() + args.daysCount);
-                    endDate = d.toISOString().split('T')[0];
+                    endDate = d.toLocaleDateString('en-CA');
                 }
 
                 const newQuest: Quest = {

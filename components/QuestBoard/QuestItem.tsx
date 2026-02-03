@@ -149,9 +149,9 @@ export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false 
                         <div className="flex flex-wrap gap-1.5 text-[7px] md:text-[9px] font-mono text-blue-300/50">
                             <span className="flex items-center gap-1 bg-blue-900/10 px-1 py-0.5 rounded"><span className="text-yellow-500">XP</span> +{rewards.xp}</span>
                             <span className="flex items-center gap-1 bg-blue-900/10 px-1 py-0.5 rounded"><span className="text-yellow-400">G</span> +{rewards.gold}</span>
-                            {quest.rewards.attributes.map((attr, idx) => (
+                            {quest.rewards?.attributes?.map((attr, idx) => (
                                 <span key={idx} className="bg-purple-900/10 px-1 py-0.5 rounded">
-                                    {attr.stat[0].toUpperCase()} +{attr.value}
+                                    {attr.stat ? attr.stat[0].toUpperCase() : '?'} +{attr.value || 0}
                                 </span>
                             ))}
                         </div>

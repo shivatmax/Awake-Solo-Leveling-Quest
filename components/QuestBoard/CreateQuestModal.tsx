@@ -20,13 +20,19 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
     const { addQuest, player } = useGame();
     const [loading, setLoading] = useState(false);
-    
+
+    const getISTDate = (offset = 0) => {
+        const date = new Date();
+        const local = new Date(date.getTime() + (offset * 24 * 60 * 60 * 1000));
+        return local.toLocaleDateString('en-CA');
+    };
+
     // Core Form
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [statMode, setStatMode] = useState<'AUTO' | StatType>('AUTO');
     const [priority, setPriority] = useState<Priority>('MEDIUM');
-    const [dueDate, setDueDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [dueDate, setDueDate] = useState<string>(getISTDate(0));
     const [subtasks, setSubtasks] = useState<Subtask[]>([]);
     const [newSubtask, setNewSubtask] = useState('');
 
@@ -37,7 +43,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
         interval: 1,
         weekDays: [],
         isWeekLong: false,
-        endDate: '' // Will default in logic if empty
+        endDate: getISTDate(1) // Default to tomorrow
     });
 
     const handleAddSubtask = () => {
@@ -119,10 +125,10 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                 </div>
 
                 <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
-                    
+
                     {/* Basic Info */}
                     <div>
-                        <input 
+                        <input
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
                             placeholder="Quest Title"
@@ -132,7 +138,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                     </div>
 
                     <div>
-                        <textarea 
+                        <textarea
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Description (Optional)"
@@ -143,7 +149,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-[10px] text-gray-500 uppercase block mb-1">Target Stat</label>
-                            <select 
+                            <select
                                 value={statMode}
                                 onChange={(e) => setStatMode(e.target.value as any)}
                                 className="w-full bg-black/40 border border-gray-700 rounded p-2 text-white text-sm focus:border-blue-500 outline-none"
@@ -155,8 +161,8 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                             </select>
                         </div>
                         <div>
-                             <label className="text-[10px] text-gray-500 uppercase block mb-1">Priority</label>
-                             <select 
+                            <label className="text-[10px] text-gray-500 uppercase block mb-1">Priority</label>
+                            <select
                                 value={priority}
                                 onChange={(e) => setPriority(e.target.value as Priority)}
                                 className="w-full bg-black/40 border border-gray-700 rounded p-2 text-white text-sm focus:border-blue-500 outline-none"
@@ -171,7 +177,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                         <label className="text-[10px] text-gray-500 uppercase block mb-1">Start / Due Date</label>
                         <div className="relative">
                             <Calendar size={16} className="absolute left-3 top-2.5 text-gray-500" />
-                            <input 
+                            <input
                                 type="date"
                                 value={dueDate}
                                 onChange={(e) => setDueDate(e.target.value)}
@@ -183,9 +189,9 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                     {/* RECURRENCE SECTION */}
                     <div className="bg-black/20 p-3 rounded border border-gray-800">
                         <label className="text-[10px] text-gray-500 uppercase block mb-2 flex items-center gap-2">
-                             <RefreshCw size={12} /> Repeat Settings (Max 20 Days Pre-Gen)
+                            <RefreshCw size={12} /> Repeat Settings (Max 20 Days Pre-Gen)
                         </label>
-                        
+
                         <div className="flex gap-2 mb-3">
                             {RECURRENCES.map(r => (
                                 <button
@@ -203,13 +209,14 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
 
                         {recurrence !== 'NONE' && (
                             <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
-                                
+
                                 <div className="flex items-center gap-2 text-xs text-gray-500">
                                     <label className="text-white">Repeat Until:</label>
-                                    <input 
+                                    <input
                                         type="date"
                                         className="bg-black/40 border border-gray-700 rounded p-1 text-white text-xs"
-                                        onChange={e => setRecConfig({...recConfig, endDate: e.target.value})}
+                                        value={recConfig.endDate}
+                                        onChange={e => setRecConfig({ ...recConfig, endDate: e.target.value })}
                                     />
                                     <span className="text-[10px] opacity-60">(Limit: +20 Days)</span>
                                 </div>
@@ -231,9 +238,9 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                                                 </button>
                                             ))}
                                         </div>
-                                        
-                                        <button 
-                                            onClick={() => setRecConfig({...recConfig, isWeekLong: !recConfig.isWeekLong})}
+
+                                        <button
+                                            onClick={() => setRecConfig({ ...recConfig, isWeekLong: !recConfig.isWeekLong })}
                                             className={`
                                                 w-full p-2 mt-2 border rounded flex items-center justify-center gap-2 text-xs transition-all
                                                 ${recConfig.isWeekLong ? 'bg-green-900/20 border-green-500/50 text-green-300' : 'border-gray-700 text-gray-500'}
@@ -254,14 +261,14 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                             <Layers size={12} /> Subtasks
                         </label>
                         <div className="flex gap-2 mb-2">
-                            <input 
+                            <input
                                 value={newSubtask}
                                 onChange={(e) => setNewSubtask(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleAddSubtask()}
                                 placeholder="Add subtask..."
                                 className="flex-1 bg-black/40 border border-gray-700 rounded p-2 text-white text-sm focus:border-blue-500 outline-none"
                             />
-                            <button 
+                            <button
                                 onClick={handleAddSubtask}
                                 className="bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white p-2 rounded border border-blue-500/30 transition-all"
                             >
@@ -283,7 +290,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
                 </div>
 
                 <div className="pt-4 border-t border-gray-800 mt-4">
-                    <button 
+                    <button
                         onClick={handleSubmit}
                         disabled={loading}
                         className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold tracking-widest uppercase rounded shadow-[0_0_15px_rgba(37,99,235,0.4)] transition-all disabled:opacity-50"
