@@ -4,7 +4,41 @@ import { AnalysisResponse, PlayerStats, Rank, EmailIntel } from "../types";
 // The API key must be obtained exclusively from the environment variable process.env.API_KEY.
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-const ANALYSIS_MODEL = 'gemini-2.5-flash-preview-09-2025';
+const FALLBACK_MODELS = [
+  'gemini-2.5-flash-preview-09-2025',
+  'gemini-flash-lite-latest',
+  'gemini-2.0-flash',
+];
+
+/**
+ * Helper to retry Gemini calls with fallback models on error (like 429).
+ */
+const callGeminiWithFallback = async (prompt: string, schema: any): Promise<any> => {
+  for (const model of FALLBACK_MODELS) {
+    try {
+      console.log(`Trying Gemini Model: ${model}`);
+      const response = await ai.models.generateContent({
+        model: model,
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: schema
+        }
+      });
+
+      if (response.text) {
+        return JSON.parse(response.text);
+      }
+    } catch (e: any) {
+      console.warn(`Model ${model} failed:`, e.message || e);
+      // If it's the last model, throw the error to be handled by caller
+      if (model === FALLBACK_MODELS[FALLBACK_MODELS.length - 1]) {
+        throw e;
+      }
+      // Otherwise loop to next model
+    }
+  }
+};
 
 export const analyzeQuest = async (
   taskDescription: string,
@@ -48,38 +82,28 @@ export const analyzeQuest = async (
     3. Provide short, cold, objective reasoning referencing their goals if applicable.
   `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: ANALYSIS_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      rank: { type: Type.STRING, enum: ['E', 'D', 'C', 'B', 'A', 'S'] },
+      statImpact: {
+        type: Type.ARRAY,
+        items: {
           type: Type.OBJECT,
           properties: {
-            rank: { type: Type.STRING, enum: ['E', 'D', 'C', 'B', 'A', 'S'] },
-            statImpact: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  stat: { type: Type.STRING, enum: ['Creativity', 'Courage', 'Wealth', 'Connection', 'Health', 'Personality', 'Discipline'] },
-                  value: { type: Type.INTEGER }
-                }
-              }
-            },
-            reasoning: { type: Type.STRING }
+            stat: { type: Type.STRING, enum: ['Creativity', 'Courage', 'Wealth', 'Connection', 'Health', 'Personality', 'Discipline'] },
+            value: { type: Type.INTEGER }
           }
         }
-      }
-    });
-
-    if (response.text) {
-      return JSON.parse(response.text) as AnalysisResponse;
+      },
+      reasoning: { type: Type.STRING }
     }
-    throw new Error("No response text");
+  };
+
+  try {
+    return await callGeminiWithFallback(prompt, schema);
   } catch (error) {
-    console.error("Gemini Analysis Failed:", error);
+    console.error("Gemini Analysis Final Fail:", error);
     return {
       rank: 'E',
       statImpact: [{ stat: 'Discipline', value: 1 }],
@@ -112,26 +136,16 @@ export const appraiseItem = async (itemName: string, playerStats: PlayerStats): 
     Output JSON only.
   `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: ANALYSIS_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            cost: { type: Type.INTEGER },
-            reasoning: { type: Type.STRING }
-          }
-        }
-      }
-    });
-
-    if (response.text) {
-      return JSON.parse(response.text);
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      cost: { type: Type.INTEGER },
+      reasoning: { type: Type.STRING }
     }
-    return { cost: 100, reasoning: "Evaluation failed. Default penalty applied." };
+  };
+
+  try {
+    return await callGeminiWithFallback(prompt, schema);
   } catch (e) {
     return { cost: 100, reasoning: "System offline. Standard tax applied." };
   }
@@ -151,30 +165,20 @@ export const batchAnalyzeEmails = async (
       ${JSON.stringify(emails)}
     `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: ANALYSIS_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              id: { type: Type.STRING },
-              isImportant: { type: Type.BOOLEAN },
-              summary: { type: Type.STRING }
-            }
-          }
-        }
+  const schema = {
+    type: Type.ARRAY,
+    items: {
+      type: Type.OBJECT,
+      properties: {
+        id: { type: Type.STRING },
+        isImportant: { type: Type.BOOLEAN },
+        summary: { type: Type.STRING }
       }
-    });
-
-    if (response.text) {
-      return JSON.parse(response.text);
     }
-    return [];
+  };
+
+  try {
+    return await callGeminiWithFallback(prompt, schema);
   } catch (e) {
     console.error("Email batch analysis failed", e);
     return [];
@@ -220,44 +224,34 @@ export const generateBonusQuest = async (player: PlayerStats, recentFailures: st
     }
   `;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: ANALYSIS_MODEL,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            title: { type: Type.STRING },
-            description: { type: Type.STRING },
-            rank: { type: Type.STRING, enum: ['A', 'S'] },
-            rewards: {
+  const schema = {
+    type: Type.OBJECT,
+    properties: {
+      title: { type: Type.STRING },
+      description: { type: Type.STRING },
+      rank: { type: Type.STRING, enum: ['A', 'S'] },
+      rewards: {
+        type: Type.OBJECT,
+        properties: {
+          xp: { type: Type.INTEGER },
+          gold: { type: Type.INTEGER },
+          attributes: {
+            type: Type.ARRAY,
+            items: {
               type: Type.OBJECT,
               properties: {
-                xp: { type: Type.INTEGER },
-                gold: { type: Type.INTEGER },
-                attributes: {
-                  type: Type.ARRAY,
-                  items: {
-                    type: Type.OBJECT,
-                    properties: {
-                      stat: { type: Type.STRING },
-                      value: { type: Type.INTEGER }
-                    }
-                  }
-                }
+                stat: { type: Type.STRING },
+                value: { type: Type.INTEGER }
               }
             }
           }
         }
       }
-    });
-
-    if (response.text) {
-      return JSON.parse(response.text);
     }
-    return null;
+  };
+
+  try {
+    return await callGeminiWithFallback(prompt, schema);
   } catch (e) {
     console.error("Bonus Quest Generation Failed:", e);
     return null;

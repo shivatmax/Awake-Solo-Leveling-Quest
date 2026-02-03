@@ -283,6 +283,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
             const today = new Date().toDateString();
             const lastBonus = loadedPlayer.lastBonusDate ? new Date(loadedPlayer.lastBonusDate).toDateString() : null;
 
+            console.log("Checking Bonus Quest:", { today, lastBonus });
+
             if (lastBonus !== today) {
                 // Double check if a BONUS quest already exists for today (in case profile update failed)
                 const existingBonus = loadedQuests.find(q =>
@@ -292,9 +294,11 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 );
 
                 if (existingBonus) {
+                    console.log("Bonus Quest already exists for today:", existingBonus);
                     // Self-healing: Update profile to say we saw it
                     await supabase.from('profiles').update({ last_bonus_date: new Date().toISOString() }).eq('id', userId);
                 } else {
+                    console.log("Generating New Bonus Quest...");
                     // Generate New Bonus Quest
                     const failures = loadedQuests
                         .filter(q => q.status === 'FAILED')
@@ -302,6 +306,7 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                         .map(q => q.title);
 
                     const generated = await generateBonusQuest(loadedPlayer, failures);
+                    console.log("Generated Quest Result:", generated);
 
                     if (generated) {
                         const bonusQuest: Quest = {
@@ -317,6 +322,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                         setBonusQuestProposal(bonusQuest);
                     }
                 }
+            } else {
+                console.log("Bonus Quest already handled for today.");
             }
 
         } catch (e) {
