@@ -79,7 +79,7 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in duration-300">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in duration-300">
             {/* Modal Layer */}
             {redeemTarget && (
                 <ConfirmModal
@@ -95,26 +95,26 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
             <div className="w-full max-w-7xl h-[95vh] flex flex-col gap-4 relative">
 
                 {/* Header / Nav */}
-                <div className="flex justify-between items-center border-b border-blue-900/50 pb-4 shrink-0">
-                    <div className="flex items-center gap-4">
-                        <div className="p-3 bg-blue-600/20 rounded-lg border border-blue-500/50">
-                            {classInfo ? <span className="text-2xl">{classInfo.icon}</span> : <Activity size={24} className="text-blue-400" />}
+                <div className="flex justify-between items-center border-b border-blue-900/30 pb-2 shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 bg-blue-600/20 rounded-lg border border-blue-500/30">
+                            {classInfo ? <span className="text-xl">{classInfo.icon}</span> : <Activity size={20} className="text-blue-400" />}
                         </div>
                         <div>
-                            <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white tracking-widest font-mono uppercase">
+                            <h2 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-white tracking-wider font-mono uppercase">
                                 {player.username || 'HUNTER'}
                             </h2>
-                            <div className="flex items-center gap-3">
-                                <span className="text-xs text-blue-400/80 font-mono tracking-widest">LVL {player.level} • {player.class}</span>
-                                <span className="text-[10px] bg-red-900/40 text-red-500 px-2 py-0.5 rounded border border-red-500/30 animate-pulse tracking-widest">
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-blue-400/80 font-mono tracking-widest">LVL {player.level} • {player.class}</span>
+                                <span className="text-[8px] bg-red-900/40 text-red-500 px-1.5 py-0.5 rounded border border-red-500/20 tracking-tighter uppercase font-bold">
                                     HARD MODE
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                        <X className="text-gray-400 hover:text-white" />
+                    <button onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-full transition-colors">
+                        <X size={20} className="text-gray-500 hover:text-white" />
                     </button>
                 </div>
 
@@ -122,53 +122,42 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full overflow-y-auto pb-8 custom-scrollbar">
 
                     {/* LEFT COL: Stats & Profile (4 Cols) */}
-                    <div className="lg:col-span-4 flex flex-col gap-6">
+                    <div className="lg:col-span-4 flex flex-col gap-4">
                         {/* Core Stats Card */}
-                        <GlassCard glow className="relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-4 opacity-10">
-                                <Crown size={100} />
-                            </div>
-                            <h2 className="text-blue-400 text-sm font-mono tracking-widest mb-4">HUNTER ATTRIBUTES</h2>
-                            <div className="h-64">
+                        <GlassCard glow className="relative overflow-hidden p-4">
+                            <h2 className="text-blue-400 text-[10px] font-mono tracking-widest mb-3 uppercase">ATTRIBUTES</h2>
+                            <div className="h-48">
                                 <StatRadar stats={player.attributes} />
                             </div>
-                            <div className="grid grid-cols-2 gap-4 mt-4">
-                                <div className="bg-black/40 p-3 rounded border border-blue-900/30">
-                                    <div className="text-xs text-gray-500 mb-1">TOTAL XP</div>
-                                    <div className="text-xl font-mono text-blue-300">{player.xp}</div>
+                            <div className="grid grid-cols-2 gap-2 mt-4">
+                                <div className="bg-black/40 p-2 rounded border border-blue-900/20">
+                                    <div className="text-[9px] text-gray-500 mb-0.5">TOTAL XP</div>
+                                    <div className="text-base font-mono text-blue-300">{player.xp}</div>
                                 </div>
-                                <div className="bg-black/40 p-3 rounded border border-blue-900/30">
-                                    <div className="text-xs text-gray-500 mb-1">GOLD SPENT</div>
-                                    <div className="text-xl font-mono text-yellow-400">{stats.totalSpent}</div>
+                                <div className="bg-black/40 p-2 rounded border border-blue-900/20">
+                                    <div className="text-[9px] text-gray-500 mb-0.5">GOLD SPENT</div>
+                                    <div className="text-base font-mono text-yellow-400">{stats.totalSpent}</div>
                                 </div>
                             </div>
                         </GlassCard>
 
                         {/* Player Details Card */}
-                        <GlassCard>
-                            <h2 className="text-blue-400 text-sm font-mono tracking-widest mb-4 flex items-center gap-2">
-                                <Shield size={14} /> BIOMETRICS & INFO
+                        <GlassCard className="p-4">
+                            <h2 className="text-blue-400 text-[10px] font-mono tracking-widest mb-3 flex items-center gap-2 uppercase">
+                                <Shield size={12} /> BIOMETRICS
                             </h2>
-                            <div className="space-y-3 text-sm">
-                                <div className="flex justify-between border-b border-gray-800 pb-2">
+                            <div className="space-y-2 text-xs">
+                                <div className="flex justify-between border-b border-gray-800/50 pb-1">
                                     <span className="text-gray-500">Occupation</span>
-                                    <span className="text-white">{player.details?.occupation || 'Unknown'}</span>
+                                    <span className="text-white text-[11px]">{player.details?.occupation || 'Unknown'}</span>
                                 </div>
-                                <div className="flex justify-between border-b border-gray-800 pb-2">
+                                <div className="flex justify-between border-b border-gray-800/50 pb-1">
                                     <span className="text-gray-500">Age / Height</span>
-                                    <span className="text-white">{player.details?.age} / {player.details?.height}</span>
+                                    <span className="text-white text-[11px]">{player.details?.age} / {player.details?.height}</span>
                                 </div>
-                                <div className="flex justify-between border-b border-gray-800 pb-2">
-                                    <span className="text-green-500/70">Strength</span>
-                                    <span className="text-green-100">{player.details?.strength}</span>
-                                </div>
-                                <div className="flex justify-between border-b border-gray-800 pb-2">
-                                    <span className="text-red-500/70">Weakness</span>
-                                    <span className="text-red-100">{player.details?.weakness}</span>
-                                </div>
-                                <div className="pt-2">
-                                    <span className="text-gray-500 block mb-1">Main Goal</span>
-                                    <p className="text-blue-200 italic font-mono text-xs border-l-2 border-blue-500 pl-3">
+                                <div className="pt-1">
+                                    <span className="text-gray-500 block mb-1 text-[10px]">Main Goal</span>
+                                    <p className="text-blue-200/80 italic font-mono text-[10px] border-l border-blue-500/30 pl-2 leading-tight">
                                         "{player.details?.mainGoal}"
                                     </p>
                                 </div>
@@ -180,74 +169,74 @@ export const HunterDashboard: React.FC<HunterDashboardProps> = ({ onClose, initi
                     <div className="lg:col-span-8 flex flex-col gap-6">
 
                         {/* Top Metrics Row */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <GlassCard className="flex items-center gap-4 border-l-4 border-l-blue-500">
-                                <div className="p-3 bg-blue-500/10 rounded-full">
-                                    <Trophy className="text-blue-400" />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <GlassCard className="flex items-center gap-3 border-l-2 border-l-blue-500 p-3">
+                                <div className="p-2 bg-blue-500/10 rounded-full">
+                                    <Trophy size={16} className="text-blue-400" />
                                 </div>
                                 <div>
-                                    <div className="text-2xl font-bold text-white">{stats.completed}</div>
-                                    <div className="text-xs text-blue-400 font-mono">QUESTS CLEARED</div>
+                                    <div className="text-lg font-bold text-white leading-none">{stats.completed}</div>
+                                    <div className="text-[9px] text-blue-400 font-mono mt-1">CLEARED</div>
                                 </div>
                             </GlassCard>
-                            <GlassCard className="flex items-center gap-4 border-l-4 border-l-green-500">
-                                <div className="p-3 bg-green-500/10 rounded-full">
-                                    <Activity className="text-green-400" />
+                            <GlassCard className="flex items-center gap-3 border-l-2 border-l-green-500 p-3">
+                                <div className="p-2 bg-green-500/10 rounded-full">
+                                    <Activity size={16} className="text-green-400" />
                                 </div>
                                 <div>
-                                    <div className="text-2xl font-bold text-white">{stats.rate}%</div>
-                                    <div className="text-xs text-green-400 font-mono">COMPLETION RATE</div>
+                                    <div className="text-lg font-bold text-white leading-none">{stats.rate}%</div>
+                                    <div className="text-[9px] text-green-400 font-mono mt-1">RATE</div>
                                 </div>
                             </GlassCard>
-                            <GlassCard className="flex items-center gap-4 border-l-4 border-l-purple-500">
-                                <div className="p-3 bg-purple-500/10 rounded-full">
-                                    <Calendar className="text-purple-400" />
+                            <GlassCard className="flex items-center gap-3 border-l-2 border-l-purple-500 p-3">
+                                <div className="p-2 bg-purple-500/10 rounded-full">
+                                    <Calendar size={16} className="text-purple-400" />
                                 </div>
                                 <div>
-                                    <div className="text-2xl font-bold text-white">{stats.total}</div>
-                                    <div className="text-xs text-purple-400 font-mono">TOTAL ASSIGNED</div>
+                                    <div className="text-lg font-bold text-white leading-none">{stats.total}</div>
+                                    <div className="text-[9px] text-purple-400 font-mono mt-1">ASSIGNED</div>
                                 </div>
                             </GlassCard>
                         </div>
 
-                        <div className="min-h-[500px] flex flex-col">
+                        <div className="min-h-[300px] flex flex-col">
                             {/* Tab Content */}
-                            <GlassCard className="flex-1 overflow-hidden flex flex-col">
-                                <div className="flex justify-between items-center mb-6">
-                                    <h2 className="text-blue-400 text-sm font-mono tracking-widest flex items-center gap-2">
-                                        <Activity size={16} /> ACTIVITY LOG
+                            <GlassCard className="flex-1 overflow-hidden flex flex-col p-4">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h2 className="text-blue-400 text-[10px] font-mono tracking-widest flex items-center gap-2 uppercase">
+                                        <Activity size={12} /> ACTIVITY LOG
                                     </h2>
-                                    <div className="flex bg-black/50 rounded p-1 border border-gray-800">
+                                    <div className="flex bg-black/50 rounded p-0.5 border border-gray-800">
                                         <button
                                             onClick={() => setGraphMode('WEEKLY')}
-                                            className={`px-3 py-1 text-xs rounded transition-all ${graphMode === 'WEEKLY' ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                                            className={`px-2 py-0.5 text-[9px] rounded transition-all ${graphMode === 'WEEKLY' ? 'bg-blue-600 text-white' : 'text-gray-500'}`}
                                         >
-                                            WEEKLY
+                                            7D
                                         </button>
                                         <button
                                             onClick={() => setGraphMode('MONTHLY')}
-                                            className={`px-3 py-1 text-xs rounded transition-all ${graphMode === 'MONTHLY' ? 'bg-blue-600 text-white' : 'text-gray-500 hover:text-gray-300'}`}
+                                            className={`px-2 py-0.5 text-[9px] rounded transition-all ${graphMode === 'MONTHLY' ? 'bg-blue-600 text-white' : 'text-gray-500'}`}
                                         >
-                                            MONTHLY
+                                            30D
                                         </button>
                                     </div>
                                 </div>
-                                <div className="flex-1 w-full min-h-0">
+                                <div className="h-40 w-full min-h-0">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart data={graphData}>
                                             <XAxis
                                                 dataKey="name"
-                                                tick={{ fill: '#6b7280', fontSize: 10 }}
+                                                tick={{ fill: '#4b5563', fontSize: 8 }}
                                                 axisLine={false}
                                                 tickLine={false}
                                             />
                                             <YAxis hide />
                                             <Tooltip
-                                                contentStyle={{ backgroundColor: '#0a0a12', borderColor: '#1e3a8a', color: '#fff' }}
+                                                contentStyle={{ backgroundColor: '#0a0a12', borderColor: '#1e3a8a', color: '#fff', fontSize: '10px' }}
                                                 cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                                             />
-                                            <Bar dataKey="completed" name="Completed" stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
-                                            <Bar dataKey="failed" name="Failed" stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                                            <Bar dataKey="completed" name="Completed" stackId="a" fill="#3b82f6" radius={[0, 0, 2, 2]} />
+                                            <Bar dataKey="failed" name="Failed" stackId="a" fill="#ef4444" radius={[2, 2, 0, 0]} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>

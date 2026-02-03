@@ -15,7 +15,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ quests, currentDate }) =
     const days = [];
     const start = new Date(currentDate);
     start.setDate(start.getDate() - 2); // Start 2 days back
-    
+
     for (let i = 0; i < 7; i++) {
         const d = new Date(start);
         d.setDate(start.getDate() + i);
@@ -31,8 +31,8 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ quests, currentDate }) =
             <table className="w-full border-collapse">
                 <thead>
                     <tr>
-                        <th className="p-4 text-left text-blue-400 font-mono text-xs tracking-widest border-b border-blue-900/50 w-32 bg-black/40 sticky left-0 z-10 backdrop-blur-sm">DATE</th>
-                        <th className="p-4 text-left text-blue-400 font-mono text-xs tracking-widest border-b border-blue-900/50">OBJECTIVES</th>
+                        <th className="p-2 text-left text-blue-400 font-mono text-[10px] tracking-widest border-b border-blue-900/30 w-24 bg-black/40 sticky left-0 z-10 backdrop-blur-sm">DATE</th>
+                        <th className="p-2 text-left text-blue-400 font-mono text-[10px] tracking-widest border-b border-blue-900/30">OBJECTIVES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,43 +45,43 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({ quests, currentDate }) =
                         });
 
                         return (
-                            <tr key={day.toISOString()} className={`border-b border-blue-900/20 hover:bg-blue-900/5 transition-colors ${isToday ? 'bg-blue-500/5' : ''}`}>
-                                <td className="p-4 font-mono sticky left-0 z-10 bg-[#0a0a12]/90 backdrop-blur-sm border-r border-blue-900/20">
-                                    <div className={`text-lg font-bold ${isToday ? 'text-blue-400' : 'text-gray-400'}`}>
+                            <tr key={day.toISOString()} className={`border-b border-blue-900/10 hover:bg-blue-900/5 transition-colors ${isToday ? 'bg-blue-500/5' : ''}`}>
+                                <td className="p-2 font-mono sticky left-0 z-10 bg-[#0a0a12]/90 backdrop-blur-sm border-r border-blue-900/20">
+                                    <div className={`text-sm font-bold ${isToday ? 'text-blue-400' : 'text-gray-400'}`}>
                                         {day.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}
                                     </div>
-                                    <div className="text-xs text-gray-500">
+                                    <div className="text-[9px] text-gray-600">
                                         {day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                     </div>
-                                    {isToday && <span className="text-[10px] text-blue-400 animate-pulse">● TODAY</span>}
+                                    {isToday && <span className="text-[7px] text-blue-400/60 uppercase font-black">● NOW</span>}
                                 </td>
-                                <td className="p-4">
-                                    <div className="flex gap-3 overflow-x-auto pb-2 custom-scrollbar">
+                                <td className="p-2">
+                                    <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
                                         {dayQuests.length === 0 && (
-                                            <span className="text-xs text-gray-600 italic py-2">No data logged.</span>
+                                            <span className="text-[10px] text-gray-700 italic py-1">No data.</span>
                                         )}
                                         {dayQuests.map(quest => (
-                                            <div 
-                                                key={quest.id} 
+                                            <div
+                                                key={quest.id}
                                                 className={`
-                                                    min-w-[200px] p-3 rounded border flex flex-col gap-1 relative overflow-hidden
-                                                    ${quest.status === 'COMPLETED' ? 'bg-green-900/10 border-green-900/30' : 
-                                                      quest.status === 'FAILED' ? 'bg-red-900/10 border-red-900/30' : 
-                                                      'bg-blue-900/10 border-blue-900/30'}
+                                                    min-w-[140px] p-2 rounded border flex flex-col gap-0.5 relative overflow-hidden
+                                                    ${quest.status === 'COMPLETED' ? 'bg-green-900/5 border-green-900/20' :
+                                                        quest.status === 'FAILED' ? 'bg-red-900/5 border-red-900/20' :
+                                                            'bg-blue-900/5 border-blue-900/20'}
                                                 `}
                                             >
                                                 <div className="flex justify-between items-start">
-                                                    <span className={`text-[10px] font-bold px-1.5 rounded border ${RANK_COLORS[quest.rank]}`}>
+                                                    <span className={`text-[8px] font-bold px-1 rounded border leading-none ${RANK_COLORS[quest.rank]}`}>
                                                         {quest.rank}
                                                     </span>
-                                                    {quest.status === 'COMPLETED' && <CheckCircle size={14} className="text-green-500" />}
-                                                    {quest.status === 'FAILED' && <XCircle size={14} className="text-red-500" />}
-                                                    {quest.status === 'PENDING' && <Circle size={14} className="text-blue-500/50" />}
+                                                    {quest.status === 'COMPLETED' && <CheckCircle size={10} className="text-green-500" />}
+                                                    {quest.status === 'FAILED' && <XCircle size={10} className="text-red-500" />}
+                                                    {quest.status === 'PENDING' && <div className="w-1.5 h-1.5 rounded-full bg-blue-500/30" />}
                                                 </div>
-                                                <span className={`text-sm font-bold truncate ${quest.status !== 'PENDING' ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
+                                                <span className={`text-[11px] font-bold truncate ${quest.status !== 'PENDING' ? 'text-gray-600 line-through' : 'text-gray-300'}`}>
                                                     {quest.title}
                                                 </span>
-                                                <span className="text-[10px] text-gray-500 truncate">{quest.description || 'No details'}</span>
+                                                <span className="text-[8px] text-gray-600 truncate">{quest.description || 'No info'}</span>
                                             </div>
                                         ))}
                                     </div>

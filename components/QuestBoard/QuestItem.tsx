@@ -103,90 +103,89 @@ export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false 
             >
                 <GlassCard
                     className={`
-                mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 group
+                mb-2 p-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 group
                 ${quest.status === 'COMPLETED' ? 'opacity-60 grayscale' : ''}
                 ${quest.status === 'FAILED' ? 'opacity-60 grayscale border-red-500/30' : ''}
                 ${isFailing ? 'border-red-500/50 bg-red-900/10' : ''}
                 ${isReadOnly ? 'opacity-80' : ''}
             `}
                 >
-                    <div className="flex-1 w-full">
-                        <div className="flex items-center gap-3 mb-2 flex-wrap">
-                            <span className={`text-sm md:text-base font-bold font-mono px-2 py-0.5 border rounded ${rankStyle} shadow-[0_0_10px_inset]`}>
-                                {quest.rank}-RANK
+                    <div className="flex-1 w-full min-w-0">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span className={`text-[9px] font-bold font-mono px-1.5 py-0.5 border rounded ${rankStyle} shadow-[0_0_5px_inset]`}>
+                                {quest.rank}
                             </span>
                             {quest.type === 'BONUS' && (
-                                <span className="text-[10px] font-bold font-mono px-1.5 py-0.5 border rounded bg-purple-900/40 text-purple-300 border-purple-500/50 animate-pulse tracking-widest">
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 border rounded bg-purple-900/40 text-purple-300 border-purple-500/50 animate-pulse tracking-widest leading-none">
                                     BONUS
                                 </span>
                             )}
-                            <h3 className={`text-base md:text-lg font-semibold ${quest.status !== 'PENDING' ? 'text-gray-500 line-through' : 'text-white'} transition-colors`}>
+                            <h3 className={`text-xs md:text-base font-bold truncate ${quest.status !== 'PENDING' ? 'text-gray-500 line-through' : 'text-white'}`}>
                                 {quest.title}
                             </h3>
                             {isReadOnly && quest.status === 'PENDING' && (
-                                <span className="text-[10px] bg-red-900/40 text-red-400 border border-red-500/30 px-2 py-0.5 rounded flex items-center gap-1">
-                                    <Lock size={10} /> LOCKED
+                                <span className="text-[7px] bg-red-900/40 text-red-400 border border-red-500/10 px-1 py-0.5 rounded flex items-center gap-0.5">
+                                    <Lock size={7} /> LOCKED
                                 </span>
                             )}
                         </div>
 
                         <div className="relative">
                             <p
-                                className={`text-xs md:text-sm text-gray-300/80 mb-3 font-mono leading-relaxed transition-all ${isExpanded ? '' : 'line-clamp-2 md:line-clamp-1'}`}
+                                className={`text-[9px] md:text-xs text-gray-400 mb-1 font-mono leading-tight ${isExpanded ? '' : 'line-clamp-1'}`}
                             >
                                 {quest.description}
                             </p>
-                            {quest.description.length > 80 && (
+                            {quest.description.length > 50 && (
                                 <button
                                     onClick={() => setIsExpanded(!isExpanded)}
-                                    className="text-[10px] text-blue-400/60 hover:text-blue-300 flex items-center gap-1 mb-2 hover:underline"
+                                    className="text-[7px] text-blue-400/60 hover:text-blue-300 flex items-center gap-1 mb-1"
                                 >
-                                    {isExpanded ? <><ChevronUp size={10} /> LESS</> : <><ChevronDown size={10} /> MORE</>}
+                                    {isExpanded ? <><ChevronUp size={7} /> LESS</> : <><ChevronDown size={7} /> MORE</>}
                                 </button>
                             )}
                         </div>
 
-                        <div className="flex gap-4 text-xs font-mono text-blue-300/80 mt-1">
-                            <span className="flex items-center gap-1 bg-blue-900/20 px-2 py-0.5 rounded border border-blue-500/10"><span className="text-yellow-500">EXP</span> +{rewards.xp}</span>
-                            <span className="flex items-center gap-1 bg-blue-900/20 px-2 py-0.5 rounded border border-blue-500/10"><span className="text-yellow-400">GOLD</span> +{rewards.gold}</span>
+                        <div className="flex flex-wrap gap-1.5 text-[7px] md:text-[9px] font-mono text-blue-300/50">
+                            <span className="flex items-center gap-1 bg-blue-900/10 px-1 py-0.5 rounded"><span className="text-yellow-500">XP</span> +{rewards.xp}</span>
+                            <span className="flex items-center gap-1 bg-blue-900/10 px-1 py-0.5 rounded"><span className="text-yellow-400">G</span> +{rewards.gold}</span>
                             {quest.rewards.attributes.map((attr, idx) => (
-                                <span key={idx} className="text-purple-300 bg-purple-900/20 px-2 py-0.5 rounded border border-purple-500/10">
-                                    {attr.stat.toUpperCase()} +{attr.value}
+                                <span key={idx} className="bg-purple-900/10 px-1 py-0.5 rounded">
+                                    {attr.stat[0].toUpperCase()} +{attr.value}
                                 </span>
                             ))}
                         </div>
                     </div>
 
                     {quest.status === 'PENDING' && !isFailing && (
-                        <div className="flex gap-2 w-full md:w-auto opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity justify-end">
+                        <div className="flex gap-1.5 w-full md:w-auto mt-1 md:mt-0 justify-end">
                             {isReadOnly ? (
-                                <div className="text-gray-500 text-xs font-mono uppercase border border-gray-700 rounded px-3 py-2">
-                                    Objective Expired
+                                <div className="text-gray-600 text-[8px] font-mono uppercase border border-gray-800 rounded px-1.5 py-0.5">
+                                    Expired
                                 </div>
                             ) : (
                                 <>
                                     <button
                                         onClick={() => { playSystemSound('CLICK'); setConfirmAction('COMPLETE'); }}
-                                        className="flex-1 md:flex-none flex items-center justify-center gap-2 bg-blue-600/20 hover:bg-blue-500 text-blue-200 hover:text-white border border-blue-500/50 px-4 py-2 rounded transition-all active:scale-95 shadow-[0_0_15px_rgba(37,99,235,0.2)] hover:shadow-[0_0_25px_rgba(37,99,235,0.6)]"
-                                        title="Complete Quest"
+                                        className="flex-1 md:flex-none flex items-center justify-center gap-1.5 bg-blue-600/10 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/20 px-2 py-1 rounded transition-all active:scale-95 text-[9px] font-bold"
                                     >
-                                        <CheckCircle size={18} />
-                                        <span className="md:hidden lg:inline">COMPLETE</span>
+                                        <CheckCircle size={12} />
+                                        <span>COMPLETE</span>
                                     </button>
                                     <button
                                         onClick={() => { playSystemSound('CLICK'); setConfirmAction('FAIL'); }}
-                                        className="px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 rounded transition-colors"
-                                        title="Fail Quest"
+                                        className="p-1 text-red-400 hover:text-red-300 bg-red-900/5 hover:bg-red-900/20 rounded transition-colors border border-red-500/5"
+                                        title="Fail"
                                     >
-                                        <XCircle size={18} />
+                                        <XCircle size={14} />
                                     </button>
                                     {quest.type !== 'BONUS' && (
                                         <button
                                             onClick={() => { playSystemSound('CLICK'); setConfirmAction('DELETE'); }}
-                                            className="px-3 py-2 text-gray-500 hover:text-gray-300 hover:bg-gray-800 rounded transition-colors"
-                                            title="Delete Quest"
+                                            className="p-1 text-gray-500 hover:text-gray-300 bg-gray-800/5 hover:bg-gray-800/20 rounded transition-colors border border-gray-700/5"
+                                            title="Delete"
                                         >
-                                            <Trash2 size={18} />
+                                            <Trash2 size={14} />
                                         </button>
                                     )}
                                 </>
@@ -195,20 +194,20 @@ export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false 
                     )}
 
                     {quest.status === 'COMPLETED' && (
-                        <div className="text-green-500 font-bold flex items-center gap-2 font-mono tracking-wider">
-                            <CheckCircle size={18} /> CLEARED
+                        <div className="text-green-500 font-bold flex items-center gap-1 text-[9px] font-mono tracking-wider ml-auto">
+                            <CheckCircle size={12} /> CLEARED
                         </div>
                     )}
 
                     {quest.status === 'FAILED' && (
-                        <div className="text-red-500 font-bold flex items-center gap-2 font-mono tracking-wider">
-                            <XCircle size={18} /> FAILED
+                        <div className="text-red-500 font-bold flex items-center gap-1 text-[9px] font-mono tracking-wider ml-auto">
+                            <XCircle size={12} /> FAILED
                         </div>
                     )}
 
                     {isFailing && (
-                        <div className="text-red-500 font-bold flex items-center gap-2 animate-pulse font-mono tracking-wider">
-                            <XCircle size={18} /> REMOVED
+                        <div className="text-red-500 font-bold flex items-center gap-1 animate-pulse text-[9px] font-mono tracking-wider ml-auto">
+                            <XCircle size={12} /> REMOVING
                         </div>
                     )}
                 </GlassCard>

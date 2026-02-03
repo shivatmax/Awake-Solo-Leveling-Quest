@@ -344,22 +344,22 @@ export const SystemInterface: React.FC = () => {
             <button
                 onClick={handleOpen}
                 className={`
-                fixed bottom-6 right-6 z-50 flex items-center gap-3 px-6 py-4 rounded-full font-bold font-mono tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(0,0,0,0.5)] border
+                fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-50 flex items-center gap-2 lg:gap-3 px-4 py-3 lg:px-6 lg:py-4 rounded-full font-bold font-mono tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(0,0,0,0.5)] border
                 ${active
                         ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.6)] animate-pulse'
                         : 'bg-black/80 text-blue-400 border-blue-500/30 hover:bg-blue-900/20 hover:border-blue-400'}
             `}
             >
-                <Terminal size={20} />
-                SYSTEM
-                {active && <span className="absolute top-0 right-0 w-3 h-3 bg-green-400 rounded-full animate-ping" />}
+                <Terminal size={18} className="lg:w-5 lg:h-5" />
+                <span className="text-xs lg:text-sm">SYSTEM</span>
+                {active && <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-ping" />}
             </button>
         );
     }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <GlassCard className="w-full max-w-2xl h-[80vh] flex flex-col border-blue-500/50 shadow-[0_0_60px_rgba(0,168,255,0.15)] relative overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 md:p-4 animate-in fade-in duration-200">
+            <GlassCard className="w-full max-w-2xl h-full md:h-[80vh] flex flex-col border-blue-500/50 shadow-[0_0_60px_rgba(0,168,255,0.15)] relative overflow-hidden rounded-none md:rounded-2xl">
 
                 {/* Header */}
                 <div className="flex justify-between items-center p-4 border-b border-blue-900/50 bg-blue-950/20">
