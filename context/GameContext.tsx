@@ -53,6 +53,10 @@ interface GameContextType {
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
+const calculateNextLevelXp = (level: number) => {
+    return Math.floor(LEVEL_CALC_CONSTANT * Math.pow(level, LEVEL_EXPONENT));
+};
+
 export const GameProvider = ({ children }: PropsWithChildren) => {
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
@@ -213,9 +217,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                         weakness: profile.weakness,
                         mainGoal: profile.main_goal
                     },
-                    badges: profile.badges || []
+                    badges: profile.badges || [],
+                    lastBonusDate: profile.last_bonus_date
                 };
-                setPlayer(loadedPlayer);
+                // Don't set yet, wait for overdue/bonus checks
             }
 
             // 2. Fetch Quests
@@ -301,8 +306,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
 
                 if (existingBonus) {
                     console.log("Bonus Quest already exists for today:", existingBonus);
-                    // Self-healing: Update profile to say we saw it
-                    await supabase.from('profiles').update({ last_bonus_date: new Date().toISOString() }).eq('id', userId);
+                    // Self-healing: Update profile and local ref to say we saw it
+                    const now = new Date().toISOString();
+                    if (loadedPlayer) loadedPlayer.lastBonusDate = now;
+                    await supabase.from('profiles').update({ last_bonus_date: now }).eq('id', userId);
                 } else {
                     console.log("Generating New Bonus Quest...");
                     // Generate New Bonus Quest
@@ -332,17 +339,15 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 console.log("Bonus Quest already handled for today.");
             }
 
-        } catch (e) {
-            console.error("Error fetching game data:", e);
-        } finally {
+            // 3. Final State Update (Atomic)
+            setPlayer(loadedPlayer);
             setLoading(false);
             isInitialized.current = true;
+        } catch (e) {
+            console.error("Error fetching game data:", e);
         }
     };
 
-    const calculateNextLevelXp = (level: number) => {
-        return Math.floor(LEVEL_CALC_CONSTANT * Math.pow(level, LEVEL_EXPONENT));
-    };
 
     const syncProfile = async (newPlayerState: PlayerStats) => {
         if (!session) return;
