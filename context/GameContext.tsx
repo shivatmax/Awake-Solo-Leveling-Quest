@@ -441,19 +441,28 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     const addQuest = async (quest: Quest, syncToGoogle = true) => {
         if (!session) return;
 
-        // --- Pre-Generation Logic for Recurring Tasks ---
-        if (syncToGoogle && quest.recurrenceConfig && quest.recurrenceConfig.frequency !== 'NONE' && session.provider_token) {
-            const generatedQuests: Quest[] = [];
-            const googlePayloads: { title: string; notes: string; dueDate: string }[] = [];
+        // --- Recurrence & Generation Logic ---
+        const isRecurring = quest.recurrenceConfig && quest.recurrenceConfig.frequency !== 'NONE';
+        const generatedQuests: Quest[] = [];
+        const googlePayloads: { title: string; notes: string; dueDate: string }[] = [];
+
+        if (isRecurring) {
+            // Helper to get date string YYYY-MM-DD for comparison
+            const toDateStr = (d: Date) => d.toISOString().split('T')[0];
 
             // Determine loop limits
             const start = new Date(quest.dueDate || new Date());
-            // Max 20 days or specified end date
-            const limitDate = new Date();
-            limitDate.setDate(limitDate.getDate() + 20);
+            start.setHours(0, 0, 0, 0); // Strip time
 
-            const userEndDate = quest.recurrenceConfig.endDate ? new Date(quest.recurrenceConfig.endDate) : limitDate;
-            const finalEndDate = userEndDate < limitDate ? userEndDate : limitDate;
+            // Max 20 days safety limit
+            const absoluteLimit = new Date();
+            absoluteLimit.setDate(absoluteLimit.getDate() + 20);
+            absoluteLimit.setHours(23, 59, 59, 999);
+
+            const userEndDate = quest.recurrenceConfig?.endDate ? new Date(quest.recurrenceConfig.endDate) : absoluteLimit;
+            userEndDate.setHours(23, 59, 59, 999); // Ensure end of day is included
+
+            const finalEndDate = userEndDate < absoluteLimit ? userEndDate : absoluteLimit;
 
             const current = new Date(start);
 
@@ -462,18 +471,14 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 let shouldCreate = false;
                 let thisTaskDueDate = new Date(current);
 
-                if (quest.recurrenceConfig.frequency === 'DAILY') {
+                if (quest.recurrenceConfig?.frequency === 'DAILY') {
                     shouldCreate = true;
-                } else if (quest.recurrenceConfig.frequency === 'WEEKLY') {
+                } else if (quest.recurrenceConfig?.frequency === 'WEEKLY') {
                     const day = current.getDay();
                     if (quest.recurrenceConfig.weekDays?.includes(day)) {
                         shouldCreate = true;
                         if (quest.recurrenceConfig.isWeekLong) {
                             // If week long, set due date to next Sunday
-                            const dist = 6 - day; // Distance to Sat (6)? No, US week ends Saturday usually? 
-                            // ISO week ends Sunday (0).
-                            // Let's assume standard Sunday end of week logic for "Week Long".
-                            // Wait, 0 is Sunday.
                             const daysUntilSunday = (7 - day) % 7;
                             thisTaskDueDate.setDate(thisTaskDueDate.getDate() + daysUntilSunday);
                             thisTaskDueDate.setHours(23, 59, 0, 0);
@@ -482,59 +487,60 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 }
 
                 if (shouldCreate) {
-                    // Prepare Google Task
-                    // Format: YYYY-MM-DDT00:00:00.000Z
-                    // We strip time for Google Tasks 'due' usually, but ISO string works
                     const isoDue = thisTaskDueDate.toISOString();
 
-                    googlePayloads.push({
-                        title: quest.title,
-                        notes: quest.description,
-                        dueDate: isoDue
-                    });
+                    // If Google Sync is enabled and we have a token, prepare payload
+                    if (syncToGoogle && session.provider_token) {
+                        googlePayloads.push({
+                            title: quest.title,
+                            notes: quest.description,
+                            dueDate: isoDue
+                        });
+                    }
 
-                    // Prepare Local Quest (id and externalId placeholders)
                     generatedQuests.push({
                         ...quest,
                         id: nanoid(),
                         dueDate: isoDue,
                         status: 'PENDING',
-                        recurrenceConfig: undefined // Individual instances don't recur themselves
+                        recurrenceConfig: undefined
                     });
                 }
 
-                // Next Day
                 current.setDate(current.getDate() + 1);
             }
 
-            if (googlePayloads.length > 0) {
-                // Batch Create in Google
-                const googleIds = await batchCreateGoogleTasks(session.provider_token, googlePayloads);
+            if (generatedQuests.length > 0) {
+                let googleIds: (string | null)[] = [];
+                if (googlePayloads.length > 0 && session.provider_token) {
+                    googleIds = await batchCreateGoogleTasks(session.provider_token, googlePayloads);
+                }
 
-                // Assign external IDs and Insert
-                const dbInserts = generatedQuests.map((q, idx) => {
-                    const extId = googleIds[idx] || undefined;
-                    return {
-                        id: q.id,
-                        user_id: session.user.id,
-                        title: q.title,
-                        description: q.description,
-                        rank: q.rank,
-                        status: q.status,
-                        attribute_rewards: q.rewards.attributes,
-                        due_date: q.dueDate,
-                        type: q.type,
-                        source: q.source || 'SYSTEM',
-                        external_id: extId,
-                        priority: q.priority,
-                        subtasks: q.subtasks
-                    };
-                });
+                // Batch Save
+                const dbInserts = generatedQuests.map((q, idx) => ({
+                    id: q.id,
+                    user_id: session.user.id,
+                    title: q.title,
+                    description: q.description,
+                    rank: q.rank,
+                    status: q.status,
+                    attribute_rewards: q.rewards.attributes,
+                    due_date: q.dueDate,
+                    type: q.type,
+                    source: q.source || 'SYSTEM',
+                    external_id: googleIds[idx] || undefined,
+                    priority: q.priority,
+                    subtasks: q.subtasks
+                }));
 
-                setQuests(prev => [...generatedQuests.map((q, i) => ({ ...q, externalId: googleIds[i] || undefined })), ...prev]);
+                const questsWithExt = generatedQuests.map((q, i) => ({
+                    ...q,
+                    externalId: googleIds[i] || undefined
+                }));
 
+                setQuests(prev => [...questsWithExt, ...prev]);
                 await supabase.from('quests').upsert(dbInserts, { onConflict: 'id' });
-                return; // Exit here as we handled the batch
+                return;
             }
         }
 

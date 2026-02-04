@@ -41,7 +41,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
     const [recConfig, setRecConfig] = useState<RecurrenceConfig>({
         frequency: 'NONE',
         interval: 1,
-        weekDays: [],
+        weekDays: [new Date().getDay()], // Default to current day
         isWeekLong: false,
         endDate: getISTDate(1) // Default to tomorrow
     });

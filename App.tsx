@@ -47,14 +47,14 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
     const xpPercentage = Math.min(100, (player.xp / player.xpToNextLevel) * 100);
 
     return (
-        <header className="sticky top-0 z-[60] -mx-4 md:mx-0 p-1.5 md:p-3 bg-[#0a0a12]/90 backdrop-blur-xl border-b border-blue-500/20 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+        <header className="sticky top-0 z-[60] -mx-4 md:mx-0 p-1.5 md:p-3 bg-[#050508]/90 backdrop-blur-xl border-b border-purple-500/20 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
             <div className="max-w-[1600px] mx-auto flex flex-col gap-1.5">
                 {/* Row 1: Actions & Brand */}
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-0.5">
                         <button
                             onClick={() => { playSystemSound('CLICK'); setShowActions(!showActions); }}
-                            className={`p-2 rounded-lg transition-all ${showActions ? 'bg-blue-500/20 text-blue-400' : 'text-gray-500 hover:text-blue-400'}`}
+                            className={`p-2 rounded-lg transition-all ${showActions ? 'bg-purple-500/20 text-purple-400' : 'text-gray-500 hover:text-purple-400'}`}
                             title="System Menu"
                         >
                             <LayoutGrid size={18} />
@@ -64,14 +64,14 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
                             <div className="flex items-center gap-0.5 animate-in slide-in-from-left-2 duration-200">
                                 <button
                                     onClick={() => { playSystemSound('CLICK'); onOpenDashboard(); }}
-                                    className="p-2 rounded-lg text-blue-400 hover:bg-blue-500/10 active:scale-95 transition-all"
+                                    className="p-2 rounded-lg text-purple-400 hover:bg-purple-500/10 active:scale-95 transition-all"
                                     title="Dashboard"
                                 >
                                     <Activity size={18} />
                                 </button>
                                 <button
                                     onClick={() => { playSystemSound('CLICK'); onOpenEditProfile(); }}
-                                    className="p-2 rounded-lg text-blue-400 hover:bg-blue-500/10 active:scale-95 transition-all"
+                                    className="p-2 rounded-lg text-purple-400 hover:bg-purple-500/10 active:scale-95 transition-all"
                                     title="Hunter Profile"
                                 >
                                     <User size={18} />
@@ -81,8 +81,8 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <img src="/solo/logo.jpg" alt="System Logo" className="w-6 h-6 md:w-8 md:h-8 rounded-lg object-cover border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.5)] animate-pulse" />
-                        <h1 className="text-[10px] md:text-xl font-black tracking-[0.4em] text-blue-400 uppercase drop-shadow-[0_0_10px_rgba(59,130,246,0.3)]">AWAKEN</h1>
+                        <img src="/pwa-192x192.png" alt="System Logo" className="w-6 h-6 md:w-8 md:h-8 rounded-lg object-cover border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.5)] animate-pulse" />
+                        <h1 className="text-[10px] md:text-xl font-black tracking-[0.4em] text-purple-400 uppercase drop-shadow-[0_0_10px_rgba(168,85,247,0.3)]">AWAKEN</h1>
                     </div>
 
                     <div className="flex items-center gap-0.5">
@@ -90,7 +90,7 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
                             <Coins className="text-yellow-400 w-3 h-3 md:w-4 md:h-4" />
                             <span className="text-[10px] md:text-sm font-mono font-bold text-yellow-100">{player.gold}</span>
                         </div>
-                        <button onClick={handleSync} disabled={isSyncing} className="p-2 rounded-lg text-blue-400 hover:bg-blue-500/10 active:scale-95 disabled:opacity-50 transition-all"><RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /></button>
+                        <button onClick={handleSync} disabled={isSyncing} className="p-2 rounded-lg text-purple-400 hover:bg-purple-500/10 active:scale-95 disabled:opacity-50 transition-all"><RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /></button>
                         <button onClick={handleLogout} className="p-2 rounded-lg text-red-400 hover:bg-red-500/10 active:scale-95 transition-all"><LogOut size={16} /></button>
                     </div>
                 </div>
@@ -100,17 +100,18 @@ const Header = ({ onOpenDashboard, onOpenEditProfile, streak, timeLeft }: { onOp
                     <div className="flex items-center gap-2 flex-1">
                         <span className="text-[9px] font-bold text-white whitespace-nowrap">LVL {player.level}</span>
                         <div className="flex-1 h-1 bg-gray-900 rounded-full overflow-hidden border border-white/5">
-                            <div className="h-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)] transition-all duration-1000" style={{ width: `${xpPercentage}%` }} />
+                            <div className="h-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)] transition-all duration-1000" style={{ width: `${xpPercentage}%` }} />
                         </div>
                     </div>
                     <div className="flex items-center gap-3 text-[9px] font-mono whitespace-nowrap">
-                        <span className="text-blue-400/80 uppercase">STREAK <span className="text-white font-bold">{streak}</span></span>
+                        <span className="text-purple-400/80 uppercase">STREAK <span className="text-white font-bold">{streak}</span></span>
                         <div className="w-px h-3 bg-white/10" />
                         <span className="text-red-400/80 uppercase">RESET <span className="text-red-200">{timeLeft}</span></span>
                     </div>
                 </div>
             </div>
         </header>
+
     );
 };
 
@@ -265,7 +266,7 @@ const GameContent = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[#0a0a12] text-blue-500">
+            <div className="min-h-screen flex items-center justify-center bg-[#050508] text-purple-500">
                 <div className="flex flex-col items-center gap-4">
                     <Loader2 className="w-12 h-12 animate-spin" />
                     <span className="font-mono tracking-widest animate-pulse">CONNECTING TO SYSTEM...</span>
@@ -273,6 +274,7 @@ const GameContent = () => {
             </div>
         );
     }
+
 
     if (!session) return <Login />;
 
@@ -336,7 +338,7 @@ const GameContent = () => {
     return (
         <>
             {/* Global Background Layer */}
-            <div className="fixed inset-0 z-0 bg-[#0a0a12] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-[#0a0a12] to-[#0a0a12]" />
+            <div className="fixed inset-0 z-0 bg-[#050508] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-[#050508] to-[#050508]" />
 
             {/* Background Symbol (Low Opacity Watermark) */}
             <div className="fixed inset-0 z-[1] pointer-events-none opacity-[0.05] overflow-hidden flex items-center justify-center">
@@ -355,15 +357,16 @@ const GameContent = () => {
                     timeLeft={timeLeft}
                 />
 
+
                 {/* Main Grid Layout */}
                 <div className="w-full">
                     {/* Center/Right Column (Quests/Shop) - Now Full Width */}
                     <div className="animate-in slide-in-from-bottom duration-700 delay-200 px-0 md:px-12 lg:px-32 pb-24">
-                        <div className="flex justify-between items-center mb-4 border-b border-blue-900/30 pb-1 px-4 md:px-0">
+                        <div className="flex justify-between items-center mb-4 border-b border-purple-900/30 pb-1 px-4 md:px-0">
                             <div className="flex gap-4 md:gap-8">
                                 <button
                                     onClick={() => handleTabChange('QUESTS')}
-                                    className={`text-sm md:text-lg font-rajdhani font-bold px-1 py-2 transition-all whitespace-nowrap ${activeTab === 'QUESTS' ? 'text-blue-400 border-b-2 border-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]' : 'text-gray-600 hover:text-blue-300'}`}
+                                    className={`text-sm md:text-lg font-rajdhani font-bold px-1 py-2 transition-all whitespace-nowrap ${activeTab === 'QUESTS' ? 'text-purple-400 border-b-2 border-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]' : 'text-gray-600 hover:text-purple-300'}`}
                                 >
                                     MISSION BOARD
                                 </button>
@@ -379,38 +382,38 @@ const GameContent = () => {
                         {activeTab === 'QUESTS' ? (
                             <div className="space-y-3 px-2 md:px-0">
                                 {/* Compact Date Navigation Bar */}
-                                <GlassCard className="flex items-center justify-between px-3 py-1.5 bg-blue-950/20 border-blue-500/10 mb-4 sticky top-[72px] md:top-[92px] z-[55] backdrop-blur-md">
+                                <GlassCard className="flex items-center justify-between px-3 py-1.5 bg-purple-950/20 border-purple-500/10 mb-4 sticky top-[72px] md:top-[92px] z-[55] backdrop-blur-md">
                                     <div className="flex items-center gap-2">
-                                        <button onClick={() => shiftDate(-1)} className="p-1 text-blue-400/60 hover:text-blue-400 transition-colors"><ChevronLeft size={16} /></button>
+                                        <button onClick={() => shiftDate(-1)} className="p-1 text-purple-400/60 hover:text-purple-400 transition-colors"><ChevronLeft size={16} /></button>
 
                                         <div className="flex items-center gap-2 min-w-[100px] justify-center">
-                                            <span className={`text-[11px] md:text-xs font-bold font-mono tracking-wider ${isToday(selectedDate) ? 'text-blue-100' : 'text-gray-400'}`}>
+                                            <span className={`text-[11px] md:text-xs font-bold font-mono tracking-wider ${isToday(selectedDate) ? 'text-purple-100' : 'text-gray-400'}`}>
                                                 {selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
                                             </span>
                                             {isToday(selectedDate) && (
-                                                <span className="text-[7px] bg-blue-500/30 text-blue-200 px-1 rounded-sm font-bold uppercase tracking-tighter">NOW</span>
+                                                <span className="text-[7px] bg-purple-500/30 text-purple-200 px-1 rounded-sm font-bold uppercase tracking-tighter">NOW</span>
                                             )}
                                         </div>
 
-                                        <button onClick={() => shiftDate(1)} className="p-1 text-blue-400/60 hover:text-blue-400 transition-colors"><ChevronRight size={16} /></button>
+                                        <button onClick={() => shiftDate(1)} className="p-1 text-purple-400/60 hover:text-purple-400 transition-colors"><ChevronRight size={16} /></button>
                                     </div>
 
                                     <div className="flex items-center gap-3">
                                         {!isToday(selectedDate) && (
-                                            <button onClick={goToToday} className="text-[8px] border border-blue-500/30 px-2 py-0.5 rounded-full text-blue-400 hover:bg-blue-500/10 font-mono uppercase font-bold">
+                                            <button onClick={goToToday} className="text-[8px] border border-purple-500/30 px-2 py-0.5 rounded-full text-purple-400 hover:bg-purple-500/10 font-mono uppercase font-bold">
                                                 JUMP
                                             </button>
                                         )}
-                                        <div className="flex bg-black/40 p-0.5 rounded border border-blue-900/30">
+                                        <div className="flex bg-black/40 p-0.5 rounded border border-purple-900/30">
                                             <button
                                                 onClick={() => { playSystemSound('CLICK'); setViewMode('DAILY'); }}
-                                                className={`p-1 rounded transition-all ${viewMode === 'DAILY' ? 'bg-blue-600/60 text-white' : 'text-gray-600 hover:text-gray-400'}`}
+                                                className={`p-1 rounded transition-all ${viewMode === 'DAILY' ? 'bg-purple-600/60 text-white' : 'text-gray-600 hover:text-gray-400'}`}
                                             >
                                                 <List size={12} />
                                             </button>
                                             <button
                                                 onClick={() => { playSystemSound('CLICK'); setViewMode('WEEKLY'); }}
-                                                className={`p-1 rounded transition-all ${viewMode === 'WEEKLY' ? 'bg-blue-600/60 text-white' : 'text-gray-600 hover:text-gray-400'}`}
+                                                className={`p-1 rounded transition-all ${viewMode === 'WEEKLY' ? 'bg-purple-600/60 text-white' : 'text-gray-600 hover:text-gray-400'}`}
                                             >
                                                 <CalendarDays size={12} />
                                             </button>
@@ -424,7 +427,7 @@ const GameContent = () => {
                                         {!isPast(selectedDate) && (
                                             <button
                                                 onClick={() => { playSystemSound('CLICK'); setIsAdding(true); }}
-                                                className="w-full py-3 border border-dashed border-blue-500/30 rounded-lg text-blue-400/50 hover:text-blue-300 hover:bg-blue-900/10 transition-all flex items-center justify-center gap-2"
+                                                className="w-full py-3 border border-dashed border-purple-500/30 rounded-lg text-purple-400/50 hover:text-purple-300 hover:bg-purple-900/10 transition-all flex items-center justify-center gap-2"
                                             >
                                                 <Plus size={18} />
                                                 <span className="text-xs font-mono tracking-wider">INITIATE QUEST</span>
@@ -433,10 +436,11 @@ const GameContent = () => {
 
                                         {/* Active Objectives */}
                                         <div className="space-y-3">
-                                            <h3 className="text-xs font-mono text-blue-400 tracking-widest uppercase flex items-center gap-2 border-b border-blue-900/30 pb-1">
-                                                <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse" />
+                                            <h3 className="text-xs font-mono text-purple-400 tracking-widest uppercase flex items-center gap-2 border-b border-purple-900/30 pb-1">
+                                                <div className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse" />
                                                 {isPast(selectedDate) ? 'PAST OBJECTIVES' : 'ACTIVE OBJECTIVES'}
                                             </h3>
+
 
                                             {activeObjectives.length === 0 ? (
                                                 <div className="text-center text-gray-600 py-8 font-mono text-sm border border-dashed border-gray-800 rounded">
@@ -633,17 +637,17 @@ const GameContent = () => {
 
             {bonusQuestProposal && (
                 <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-[400] flex items-center justify-center p-4 animate-in fade-in duration-500">
-                    <div className="bg-[linear-gradient(135deg,_#0f172a_0%,_#000_100%)] border-2 border-blue-500/50 w-full max-w-lg p-1 rounded-lg shadow-[0_0_80px_rgba(59,130,246,0.4)] relative">
-                        <div className="border border-blue-500/20 rounded p-6 h-full relative overflow-hidden">
+                    <div className="bg-[linear-gradient(135deg,_#0f172a_0%,_#000_100%)] border-2 border-purple-500/50 w-full max-w-lg p-1 rounded-lg shadow-[0_0_80px_rgba(168,85,247,0.4)] relative">
+                        <div className="border border-purple-500/20 rounded p-6 h-full relative overflow-hidden">
                             {/* Background Decor */}
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 blur-[50px] rounded-full pointer-events-none" />
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 blur-[50px] rounded-full pointer-events-none" />
 
                             <div className="text-center mb-6 relative z-10">
-                                <div className="inline-block p-3 rounded-full bg-blue-900/20 border border-blue-500/50 mb-3 shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                                    <Sparkles className="w-8 h-8 text-blue-400 animate-pulse" />
+                                <div className="inline-block p-3 rounded-full bg-purple-900/20 border border-purple-500/50 mb-3 shadow-[0_0_15px_rgba(168,85,247,0.5)]">
+                                    <Sparkles className="w-8 h-8 text-purple-400 animate-pulse" />
                                 </div>
-                                <div className="text-blue-400 text-xs font-mono tracking-[0.3em] mb-1">SYSTEM NOTIFICATION</div>
-                                <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-white to-blue-300 drop-shadow-[0_0_10px_rgba(59,130,246,0.8)]">
+                                <div className="text-purple-400 text-xs font-mono tracking-[0.3em] mb-1">SYSTEM NOTIFICATION</div>
+                                <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-white to-purple-300 drop-shadow-[0_0_10px_rgba(168,85,247,0.8)]">
                                     BONUS QUEST
                                 </h2>
                             </div>
@@ -651,20 +655,20 @@ const GameContent = () => {
                             <div className="space-y-6 relative z-10">
                                 <div className="text-center">
                                     <h3 className="text-xl font-bold text-white mb-2">{bonusQuestProposal.title}</h3>
-                                    <p className="text-blue-200/80 italic leading-relaxed">
+                                    <p className="text-purple-200/80 italic leading-relaxed">
                                         "{bonusQuestProposal.description}"
                                     </p>
                                 </div>
 
                                 <div className="flex justify-center gap-4">
-                                    <div className="bg-blue-950/40 border border-blue-500/30 px-4 py-2 rounded text-center min-w-[100px]">
-                                        <div className="text-[10px] text-blue-400 font-mono tracking-wider">DIFFICULTY</div>
+                                    <div className="bg-purple-950/40 border border-purple-500/30 px-4 py-2 rounded text-center min-w-[100px]">
+                                        <div className="text-[10px] text-purple-400 font-mono tracking-wider">DIFFICULTY</div>
                                         <div className={`text-2xl font-black ${bonusQuestProposal.rank === 'S' ? 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]' : 'text-yellow-400'}`}>
                                             {bonusQuestProposal.rank}-RANK
                                         </div>
                                     </div>
-                                    <div className="bg-blue-950/40 border border-blue-500/30 px-4 py-2 rounded text-center min-w-[100px]">
-                                        <div className="text-[10px] text-blue-400 font-mono tracking-wider">REWARDS</div>
+                                    <div className="bg-purple-950/40 border border-purple-500/30 px-4 py-2 rounded text-center min-w-[100px]">
+                                        <div className="text-[10px] text-purple-400 font-mono tracking-wider">REWARDS</div>
                                         <div className="text-sm font-bold text-white">
                                             {bonusQuestProposal.rewards.xp} XP / {bonusQuestProposal.rewards.gold} G
                                         </div>
@@ -680,7 +684,7 @@ const GameContent = () => {
                                     </button>
                                     <button
                                         onClick={acceptBonusQuest}
-                                        className="py-3 px-4 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500 text-blue-200 font-bold tracking-wider rounded transition-all shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] active:scale-95 flex items-center justify-center gap-2"
+                                        className="py-3 px-4 bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500 text-purple-200 font-bold tracking-wider rounded transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)] hover:shadow-[0_0_30px_rgba(147,51,234,0.5)] active:scale-95 flex items-center justify-center gap-2"
                                     >
                                         <span>ACCEPT</span>
                                         <ArrowRight className="w-4 h-4" />
@@ -691,6 +695,7 @@ const GameContent = () => {
                     </div>
                 </div>
             )}
+
 
             <SystemInterface />
         </>

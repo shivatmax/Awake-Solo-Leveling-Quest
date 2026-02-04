@@ -284,7 +284,7 @@ export const SystemInterface: React.FC = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             // Grid Background
-            ctx.strokeStyle = 'rgba(0, 72, 117, 0.2)';
+            ctx.strokeStyle = 'rgba(88, 28, 135, 0.2)';
             ctx.lineWidth = 1;
             for (let i = 0; i < canvas.width; i += 20) {
                 ctx.beginPath();
@@ -296,9 +296,9 @@ export const SystemInterface: React.FC = () => {
             // Wave
             if (active) {
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = isSpeaking ? '#00a8ff' : '#004875';
+                ctx.strokeStyle = isSpeaking ? '#a855f7' : '#581c87';
                 ctx.shadowBlur = isSpeaking ? 10 : 0;
-                ctx.shadowColor = '#00a8ff';
+                ctx.shadowColor = '#a855f7';
 
                 ctx.beginPath();
                 const width = canvas.width;
@@ -346,8 +346,8 @@ export const SystemInterface: React.FC = () => {
                 className={`
                 fixed bottom-24 right-4 lg:bottom-6 lg:right-6 z-50 flex items-center gap-2 lg:gap-3 px-4 py-3 lg:px-6 lg:py-4 rounded-full font-bold font-mono tracking-widest transition-all duration-300 shadow-[0_0_20px_rgba(0,0,0,0.5)] border
                 ${active
-                        ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.6)] animate-pulse'
-                        : 'bg-black/80 text-blue-400 border-blue-500/30 hover:bg-blue-900/20 hover:border-blue-400'}
+                        ? 'bg-purple-600 text-white border-purple-400 shadow-[0_0_20px_rgba(147,51,234,0.6)] animate-pulse'
+                        : 'bg-black/80 text-purple-400 border-purple-500/30 hover:bg-purple-900/20 hover:border-purple-400'}
             `}
             >
                 <Terminal size={18} className="lg:w-5 lg:h-5" />
@@ -359,12 +359,12 @@ export const SystemInterface: React.FC = () => {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-0 md:p-4 animate-in fade-in duration-200">
-            <GlassCard className="w-full max-w-2xl h-full md:h-[80vh] flex flex-col border-blue-500/50 shadow-[0_0_60px_rgba(0,168,255,0.15)] relative overflow-hidden rounded-none md:rounded-2xl">
+            <GlassCard className="w-full max-w-2xl h-full md:h-[80vh] flex flex-col border-purple-500/50 shadow-[0_0_60px_rgba(168,85,247,0.15)] relative overflow-hidden rounded-none md:rounded-2xl">
 
                 {/* Header */}
-                <div className="flex justify-between items-center p-4 border-b border-blue-900/50 bg-blue-950/20">
+                <div className="flex justify-between items-center p-4 border-b border-purple-900/50 bg-purple-950/20">
                     <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded border ${active ? 'bg-blue-500/20 border-blue-400 text-blue-300' : 'bg-gray-900 border-gray-700 text-gray-500'}`}>
+                        <div className={`p-2 rounded border ${active ? 'bg-purple-500/20 border-purple-400 text-purple-300' : 'bg-gray-900 border-gray-700 text-gray-500'}`}>
                             <Cpu size={20} className={active ? "animate-pulse" : ""} />
                         </div>
                         <div>
@@ -372,7 +372,7 @@ export const SystemInterface: React.FC = () => {
                             <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider">
                                 <span className={active ? "text-green-400" : "text-red-500"}>{active ? "CONNECTED" : "DISCONNECTED"}</span>
                                 <span className="text-gray-600">|</span>
-                                <span className="text-blue-400">AUDIO-LINK V2.5</span>
+                                <span className="text-purple-400">AUDIO-LINK V2.5</span>
                             </div>
                         </div>
                     </div>
@@ -382,10 +382,10 @@ export const SystemInterface: React.FC = () => {
                 </div>
 
                 {/* Visualizer */}
-                <div className="h-32 bg-black/50 border-b border-blue-900/30 relative">
+                <div className="h-32 bg-black/50 border-b border-purple-900/30 relative">
                     <canvas ref={canvasRef} width={600} height={128} className="w-full h-full" />
                     {!active && (
-                        <div className="absolute inset-0 flex items-center justify-center text-blue-500/20 font-mono tracking-[0.5em] text-sm pointer-events-none">
+                        <div className="absolute inset-0 flex items-center justify-center text-purple-500/20 font-mono tracking-[0.5em] text-sm pointer-events-none">
                             WAITING FOR INPUT...
                         </div>
                     )}
@@ -402,13 +402,13 @@ export const SystemInterface: React.FC = () => {
                     {logs.map((log) => (
                         <div key={log.id} className="animate-in slide-in-from-left-2 duration-300">
                             {log.type === 'SYSTEM_INFO' && (
-                                <div className="text-blue-500/50 text-xs border-l-2 border-blue-900 pl-2">
+                                <div className="text-purple-500/50 text-xs border-l-2 border-purple-900 pl-2">
                                     &gt; {log.content}
                                 </div>
                             )}
 
                             {log.type === 'TOOL_CALL' && log.toolData && (
-                                <div className="bg-blue-950/30 border border-blue-500/30 rounded p-3 my-2 max-w-md ml-auto mr-auto relative overflow-hidden group">
+                                <div className="bg-purple-950/30 border border-purple-500/30 rounded p-3 my-2 max-w-md ml-auto mr-auto relative overflow-hidden group">
                                     <div className="absolute top-0 left-0 w-1 h-full bg-yellow-500" />
                                     <div className="flex items-center gap-2 text-yellow-400 text-xs font-bold mb-2 uppercase tracking-wider">
                                         <Terminal size={12} /> Function Executed
@@ -426,20 +426,20 @@ export const SystemInterface: React.FC = () => {
                 </div>
 
                 {/* Controls */}
-                <div className="p-6 border-t border-blue-900/50 bg-blue-950/10 flex justify-center items-center gap-6">
+                <div className="p-6 border-t border-purple-900/50 bg-purple-950/10 flex justify-center items-center gap-6">
                     <div className="flex flex-col items-center gap-2">
                         <button
                             onClick={toggleConnection}
                             className={`
                             w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all duration-300 relative group
                             ${active
-                                    ? 'bg-blue-600 border-blue-400 shadow-[0_0_30px_rgba(37,99,235,0.5)]'
-                                    : 'bg-transparent border-gray-600 text-gray-500 hover:border-blue-400 hover:text-blue-400'}
+                                    ? 'bg-purple-600 border-purple-400 shadow-[0_0_30px_rgba(147,51,234,0.5)]'
+                                    : 'bg-transparent border-gray-600 text-gray-500 hover:border-purple-400 hover:text-purple-400'}
                         `}
                         >
                             {active ? <Mic size={32} className="text-white" /> : <Power size={32} />}
                             {active && (
-                                <span className="absolute inset-0 rounded-full border border-blue-400 animate-ping opacity-50" />
+                                <span className="absolute inset-0 rounded-full border border-purple-400 animate-ping opacity-50" />
                             )}
                         </button>
                         <span className="text-[10px] uppercase tracking-widest text-gray-500 font-bold">

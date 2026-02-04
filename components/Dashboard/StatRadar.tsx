@@ -17,22 +17,23 @@ export const StatRadar: React.FC<StatRadarProps> = ({ stats }) => {
     <div className="w-full h-64 relative">
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-          <PolarGrid stroke="#1e3a8a" />
-          <PolarAngleAxis 
-            dataKey="subject" 
-            tick={{ fill: '#60a5fa', fontSize: 10, fontFamily: 'Rajdhani' }} 
+          <PolarGrid stroke="#581c87" />
+          <PolarAngleAxis
+            dataKey="subject"
+            tick={{ fill: '#c084fc', fontSize: 10, fontFamily: 'Rajdhani' }}
           />
           <Radar
             name="Stats"
             dataKey="A"
-            stroke="#00a8ff"
+            stroke="#a855f7"
             strokeWidth={2}
-            fill="#00a8ff"
+            fill="#a855f7"
             fillOpacity={0.3}
           />
+
         </RadarChart>
       </ResponsiveContainer>
-      
+
       {/* Central Hexagon Decoration (CSS) could go here */}
     </div>
   );
