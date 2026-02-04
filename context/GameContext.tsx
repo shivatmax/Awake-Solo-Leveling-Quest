@@ -51,6 +51,7 @@ interface GameContextType {
     clearNewBadge: () => void;
 }
 
+
 const GameContext = createContext<GameContextType | undefined>(undefined);
 
 const calculateNextLevelXp = (level: number) => {
@@ -617,6 +618,7 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         }
     };
 
+
     const completeQuest = async (id: string) => {
         const quest = quests.find(q => q.id === id);
         if (!quest || quest.status !== 'PENDING' || !session) return;
@@ -805,6 +807,8 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
             addNote, updateNote, deleteNote, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest,
             newBadge, clearNewBadge
         }}>
+
+
             {children}
         </GameContext.Provider>
     );

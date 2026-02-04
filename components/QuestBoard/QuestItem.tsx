@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Quest } from '../../types';
 import { RANK_COLORS, RANK_REWARDS } from '../../constants';
 import { GlassCard } from '../UI/GlassCard';
-import { CheckCircle, Clock, XCircle, ArrowRight, Trash2, Lock, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle, Clock, XCircle, ArrowRight, Trash2, Lock, AlertTriangle, ChevronDown, ChevronUp, Copy } from 'lucide-react';
 import { useGame } from '../../context/GameContext';
 import { playSystemSound } from '../../services/soundService';
 import { ConfirmModal } from '../UI/ConfirmModal';
@@ -10,10 +10,13 @@ import { ConfirmModal } from '../UI/ConfirmModal';
 interface QuestItemProps {
     quest: Quest;
     isReadOnly?: boolean;
+    onDuplicate?: (quest: Quest) => void;
 }
 
-export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false }) => {
+
+export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false, onDuplicate }) => {
     const { completeQuest, failQuest, deleteQuest } = useGame();
+
     const [isExiting, setIsExiting] = useState(false);
     const [isFailing, setIsFailing] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -179,6 +182,16 @@ export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false 
                                     >
                                         <XCircle size={14} />
                                     </button>
+                                    {quest.type !== 'BONUS' && onDuplicate && (
+                                        <button
+                                            onClick={() => { playSystemSound('CLICK'); onDuplicate(quest); }}
+                                            className="p-1 text-purple-400 hover:text-purple-300 bg-purple-900/5 hover:bg-purple-900/20 rounded transition-colors border border-purple-500/5"
+                                            title="Duplicate/Extend"
+                                        >
+                                            <Copy size={14} />
+                                        </button>
+                                    )}
+
                                     {quest.type !== 'BONUS' && (
                                         <button
                                             onClick={() => { playSystemSound('CLICK'); setConfirmAction('DELETE'); }}
@@ -188,6 +201,7 @@ export const QuestItem: React.FC<QuestItemProps> = ({ quest, isReadOnly = false 
                                             <Trash2 size={14} />
                                         </button>
                                     )}
+
                                 </>
                             )}
                         </div>

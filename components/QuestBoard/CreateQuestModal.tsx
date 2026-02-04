@@ -10,15 +10,18 @@ import { analyzeQuest } from '../../services/geminiService';
 
 interface Props {
     onClose: () => void;
+    initialQuest?: Quest;
 }
+
 
 const STAT_OPTIONS: StatType[] = ['Creativity', 'Courage', 'Wealth', 'Connection', 'Health', 'Personality', 'Discipline'];
 const PRIORITIES: Priority[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 const RECURRENCES: RecurrenceType[] = ['NONE', 'DAILY', 'WEEKLY']; // Monthly removed
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
-    const { addQuest, player } = useGame();
+export const CreateQuestModal: React.FC<Props> = ({ onClose, initialQuest }) => {
+    const { addQuest, editQuest, player } = useGame();
+
     const [loading, setLoading] = useState(false);
 
     const getISTDate = (offset = 0) => {
@@ -28,23 +31,33 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
     };
 
     // Core Form
-    const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
-    const [statMode, setStatMode] = useState<'AUTO' | StatType>('AUTO');
-    const [priority, setPriority] = useState<Priority>('MEDIUM');
-    const [dueDate, setDueDate] = useState<string>(getISTDate(0));
-    const [subtasks, setSubtasks] = useState<Subtask[]>([]);
+    // State initialization based on initialQuest
+    const [title, setTitle] = useState(initialQuest?.title || '');
+    const [description, setDescription] = useState(initialQuest?.description || '');
+    const [statMode, setStatMode] = useState<'AUTO' | StatType>(
+        initialQuest?.rewards.attributes[0]?.stat || 'AUTO'
+    );
+    const [priority, setPriority] = useState<Priority>(initialQuest?.priority || 'MEDIUM');
+    const [dueDate, setDueDate] = useState<string>(
+        initialQuest?.dueDate ? new Date(initialQuest.dueDate).toLocaleDateString('en-CA') : getISTDate(0)
+    );
+    const [subtasks, setSubtasks] = useState<Subtask[]>(initialQuest?.subtasks || []);
     const [newSubtask, setNewSubtask] = useState('');
 
     // Advanced Recurrence State
-    const [recurrence, setRecurrence] = useState<RecurrenceType>('NONE');
-    const [recConfig, setRecConfig] = useState<RecurrenceConfig>({
-        frequency: 'NONE',
-        interval: 1,
-        weekDays: [new Date().getDay()], // Default to current day
-        isWeekLong: false,
-        endDate: getISTDate(1) // Default to tomorrow
-    });
+    const [recurrence, setRecurrence] = useState<RecurrenceType>(
+        initialQuest?.recurrenceConfig?.frequency || 'NONE'
+    );
+    const [recConfig, setRecConfig] = useState<RecurrenceConfig>(
+        initialQuest?.recurrenceConfig || {
+            frequency: 'NONE',
+            interval: 1,
+            weekDays: [new Date().getDay()],
+            isWeekLong: false,
+            endDate: getISTDate(1)
+        }
+    );
+
 
     const handleAddSubtask = () => {
         if (!newSubtask.trim()) return;
@@ -92,7 +105,7 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
         };
 
         const quest: Quest = {
-            id: nanoid(),
+            id: initialQuest && !initialQuest.recurrenceConfig ? initialQuest.id : nanoid(),
             title,
             description: description || reasoning,
             rank,
@@ -106,10 +119,15 @@ export const CreateQuestModal: React.FC<Props> = ({ onClose }) => {
             source: 'SYSTEM'
         };
 
-        await addQuest(quest, true);
+        if (initialQuest && !initialQuest.recurrenceConfig) {
+            await editQuest(initialQuest.id, quest);
+        } else {
+            await addQuest(quest, true);
+        }
         playSystemSound('EQUIP');
         setLoading(false);
         onClose();
+
     };
 
     return (

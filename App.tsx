@@ -141,6 +141,8 @@ const GameContent = () => {
 
     // Date State
     const [selectedDate, setSelectedDate] = useState(new Date());
+    const [questToDuplicate, setQuestToDuplicate] = useState<Quest | null>(null);
+
 
     // Shop State
     const [newItemName, setNewItemName] = useState('');
@@ -448,9 +450,18 @@ const GameContent = () => {
                                                 </div>
                                             ) : (
                                                 activeObjectives.map(quest => (
-                                                    <QuestItem key={quest.id} quest={quest} isReadOnly={isPast(selectedDate)} />
+                                                    <QuestItem
+                                                        key={quest.id}
+                                                        quest={quest}
+                                                        isReadOnly={isPast(selectedDate)}
+                                                        onDuplicate={(q) => {
+                                                            setQuestToDuplicate(q);
+                                                            setIsAdding(true);
+                                                        }}
+                                                    />
                                                 ))
                                             )}
+
                                         </div>
 
                                         {/* Logged Objectives */}
@@ -564,8 +575,15 @@ const GameContent = () => {
             )}
 
             {isAdding && (
-                <CreateQuestModal onClose={() => setIsAdding(false)} />
+                <CreateQuestModal
+                    onClose={() => {
+                        setIsAdding(false);
+                        setQuestToDuplicate(null);
+                    }}
+                    initialQuest={questToDuplicate || undefined}
+                />
             )}
+
 
             {buyTarget && (
                 <ConfirmModal
