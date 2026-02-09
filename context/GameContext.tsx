@@ -24,6 +24,7 @@ interface GameContextType {
     inventory: RewardItem[];
     playerBag: PurchasedItem[];
     session: Session | null;
+    googleToken: string | null;
     loading: boolean;
     signals: SystemSignal[];
     notes: Note[];
@@ -73,8 +74,12 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     const [penaltyReport, setPenaltyReport] = useState<{ quests: Quest[], split: { xp: number, gold: number } } | null>(null);
     const [bonusQuestProposal, setBonusQuestProposal] = useState<Quest | null>(null);
     const [newBadge, setNewBadge] = useState<{ image: string; title: string; level: number } | null>(null);
-
+    
+    // Separate Google Token State to persist across Supabase session refreshes
+    const [googleToken, setGoogleToken] = useState<string | null>(localStorage.getItem('google_access_token'));
+    
     const isInitialized = useRef(false);
+
 
     // --- Auth & Data Fetching ---
     useEffect(() => {
@@ -91,6 +96,18 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             setSession(session);
 
+            // Persist Google Token if present in the new session (signin)
+            if (session?.provider_token) {
+                setGoogleToken(session.provider_token);
+                localStorage.setItem('google_access_token', session.provider_token);
+            }
+            // If session exists but no provider_token (e.g. TOKEN_REFRESHED), keep existing googleToken
+            // If signed out, clear it
+            if (event === 'SIGNED_OUT') {
+                setGoogleToken(null);
+                localStorage.removeItem('google_access_token');
+            }
+
             if (session) {
                 if (!isInitialized.current || (player.username === 'Player' && event === 'SIGNED_IN')) {
                     fetchGameData(session.user.id);
@@ -100,6 +117,7 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                 isInitialized.current = true;
             }
         });
+
 
         return () => subscription.unsubscribe();
     }, []);
@@ -389,8 +407,9 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     };
 
     const syncSystem = async () => {
-        if (!session?.provider_token) return;
-        const token = session.provider_token;
+        if (!googleToken) return;
+        const token = googleToken;
+
 
         const gmailSignal = await fetchGmailSignals(token);
         if (gmailSignal) setSignals([gmailSignal]);
@@ -442,6 +461,7 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
     const addQuest = async (quest: Quest, syncToGoogle = true) => {
         if (!session) return;
 
+
         // --- Recurrence & Generation Logic ---
         const isRecurring = quest.recurrenceConfig && quest.recurrenceConfig.frequency !== 'NONE';
         const generatedQuests: Quest[] = [];
@@ -491,8 +511,9 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
                     const isoDue = thisTaskDueDate.toISOString();
 
                     // If Google Sync is enabled and we have a token, prepare payload
-                    if (syncToGoogle && session.provider_token) {
+                    if (syncToGoogle && googleToken) {
                         googlePayloads.push({
+
                             title: quest.title,
                             notes: quest.description,
                             dueDate: isoDue
@@ -513,9 +534,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
 
             if (generatedQuests.length > 0) {
                 let googleIds: (string | null)[] = [];
-                if (googlePayloads.length > 0 && session.provider_token) {
-                    googleIds = await batchCreateGoogleTasks(session.provider_token, googlePayloads);
+                if (googlePayloads.length > 0 && googleToken) {
+                    googleIds = await batchCreateGoogleTasks(googleToken, googlePayloads);
                 }
+
 
                 // Batch Save
                 const dbInserts = generatedQuests.map((q, idx) => ({
@@ -548,9 +570,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         // --- Standard Single Quest Creation ---
         let externalId = quest.externalId;
 
-        if (syncToGoogle && quest.source === 'SYSTEM' && session.provider_token) {
+        if (syncToGoogle && quest.source === 'SYSTEM' && googleToken) {
             const gTaskId = await createGoogleTask(
-                session.provider_token,
+                googleToken,
+
                 quest.title,
                 quest.description,
                 quest.dueDate // Pass due date now
@@ -598,9 +621,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
             recurrence_config: updates.recurrenceConfig
         }).eq('id', id);
 
-        if ((quest.source === 'TASK' || quest.source === 'SYSTEM') && quest.externalId && session.provider_token) {
-            await updateGoogleTask(session.provider_token, quest.externalId, {
+        if ((quest.source === 'TASK' || quest.source === 'SYSTEM') && quest.externalId && googleToken) {
+            await updateGoogleTask(googleToken, quest.externalId, {
                 title: updates.title,
+
                 notes: updates.description
             });
         }
@@ -613,9 +637,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         setQuests(prev => prev.filter(q => q.id !== id));
         await supabase.from('quests').delete().eq('id', id);
 
-        if ((quest?.source === 'TASK' || quest?.source === 'SYSTEM') && quest?.externalId && session.provider_token) {
-            await deleteGoogleTask(session.provider_token, quest.externalId);
+        if ((quest.source === 'TASK' || quest.source === 'SYSTEM') && quest?.externalId && googleToken) {
+            await deleteGoogleTask(googleToken, quest.externalId);
         }
+
     };
 
 
@@ -624,9 +649,10 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
         if (!quest || quest.status !== 'PENDING' || !session) return;
 
         // 1. Sync Completion
-        if ((quest.source === 'TASK' || quest.source === 'SYSTEM') && quest.externalId && session.provider_token) {
-            await completeGoogleTask(session.provider_token, quest.externalId);
+        if ((quest.source === 'TASK' || quest.source === 'SYSTEM') && quest.externalId && googleToken) {
+            await completeGoogleTask(googleToken, quest.externalId);
         }
+
 
         // 2. Stats Update
         const rankData = RANK_REWARDS[quest.rank];
@@ -805,8 +831,9 @@ export const GameProvider = ({ children }: PropsWithChildren) => {
             player, quests, inventory, playerBag, session, loading, signals, notes, penaltyReport,
             addQuest, editQuest, deleteQuest, completeQuest, failQuest, buyItem, redeemItem, addItemToShop, removeItemFromShop, syncSystem, updateProfile, toggleSubtask,
             addNote, updateNote, deleteNote, clearPenaltyReport, bonusQuestProposal, acceptBonusQuest, rejectBonusQuest,
-            newBadge, clearNewBadge
+            newBadge, clearNewBadge, googleToken
         }}>
+
 
 
             {children}

@@ -17,7 +17,7 @@ interface LogEntry {
 }
 
 export const SystemInterface: React.FC = () => {
-    const { addQuest, player, quests, notes, session } = useGame();
+    const { addQuest, player, quests, notes, session, googleToken } = useGame();
 
     // UI State
     const [isOpen, setIsOpen] = useState(false);
@@ -135,11 +135,11 @@ export const SystemInterface: React.FC = () => {
             }
 
             else if (call.name === 'read_calendar') {
-                if (!session?.provider_token) {
+                if (!googleToken) {
                     result = "ERROR: Google Calendar link not active.";
                 } else {
                     try {
-                        const events = await fetchCalendarEvents(session.provider_token);
+                        const events = await fetchCalendarEvents(googleToken);
                         const now = new Date();
                         const limit = args.days || 3;
                         const cutoff = new Date();
@@ -164,12 +164,12 @@ export const SystemInterface: React.FC = () => {
             }
 
             else if (call.name === 'read_emails') {
-                if (!session?.provider_token) {
+                if (!googleToken) {
                     result = "ERROR: Gmail link not active.";
                 } else {
                     try {
                         // Fetch recent raw emails
-                        const emails = await fetchRecentEmails(session.provider_token);
+                        const emails = await fetchRecentEmails(googleToken);
                         const limit = args.limit || 5;
                         const recent = emails.slice(0, limit);
 

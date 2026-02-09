@@ -7,7 +7,7 @@ import { playSystemSound } from '../../services/soundService';
 import { ConfirmModal } from '../UI/ConfirmModal';
 
 export const CalendarInterface = () => {
-    const { session } = useGame();
+    const { session, googleToken } = useGame();
     const [events, setEvents] = useState<GoogleEvent[]>([]);
     const [loading, setLoading] = useState(false);
     
@@ -34,9 +34,9 @@ export const CalendarInterface = () => {
     }, [currentDate]);
 
     const loadEvents = async () => {
-        if (!session?.provider_token) return;
+        if (!googleToken) return;
         setLoading(true);
-        const data = await fetchCalendarEvents(session.provider_token);
+        const data = await fetchCalendarEvents(googleToken);
         setEvents(data);
         setLoading(false);
     };
@@ -111,7 +111,7 @@ export const CalendarInterface = () => {
 
     const handleSave = async () => {
         // 1. Validation
-        if (!session?.provider_token) {
+        if (!googleToken) {
              alert("System Alert: Google Session Token missing. Please reconnect.");
              return;
         }
@@ -160,13 +160,13 @@ export const CalendarInterface = () => {
             let resultEvent: GoogleEvent | null = null;
 
             if (selectedEventId) {
-                resultEvent = await updateCalendarEvent(session.provider_token, selectedEventId, payload);
+                resultEvent = await updateCalendarEvent(googleToken, selectedEventId, payload);
                 if (resultEvent) {
                     setEvents(prev => prev.map(e => e.id === selectedEventId ? resultEvent! : e));
                     success = true;
                 }
             } else {
-                resultEvent = await createCalendarEvent(session.provider_token, payload);
+                resultEvent = await createCalendarEvent(googleToken, payload);
                 if (resultEvent) {
                     setEvents(prev => [...prev, resultEvent!]);
                     success = true;
@@ -192,9 +192,9 @@ export const CalendarInterface = () => {
     };
 
     const confirmDelete = async () => {
-        if (!deleteTarget || !session?.provider_token) return;
+        if (!deleteTarget || !googleToken) return;
         playSystemSound('CONSUME');
-        const success = await deleteCalendarEvent(session.provider_token, deleteTarget);
+        const success = await deleteCalendarEvent(googleToken, deleteTarget);
         if (success) {
             setEvents(prev => prev.filter(e => e.id !== deleteTarget));
         } else {

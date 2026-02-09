@@ -9,7 +9,7 @@ import { EmailIntel } from '../../types';
 import { playSystemSound } from '../../services/soundService';
 
 export const MailIntel = () => {
-    const { session } = useGame();
+    const { session, googleToken } = useGame();
     const [emails, setEmails] = useState<EmailIntel[]>([]);
     const [loading, setLoading] = useState(false);
     const [filterImportant, setFilterImportant] = useState(true);
@@ -50,12 +50,12 @@ export const MailIntel = () => {
     };
 
     const handleSync = async () => {
-        if (!session?.provider_token) return;
+        if (!googleToken) return;
         playSystemSound('CLICK');
         setLoading(true);
 
         try {
-            const rawEmails: RawEmail[] = await fetchRecentEmails(session.provider_token);
+            const rawEmails: RawEmail[] = await fetchRecentEmails(googleToken);
             if (rawEmails.length === 0) {
                 setLoading(false);
                 return;
@@ -111,13 +111,13 @@ export const MailIntel = () => {
     };
 
     const handleViewEmail = async (email: EmailIntel) => {
-        if (!session?.provider_token) return;
+        if (!googleToken) return;
         playSystemSound('CLICK');
         setPreviewEmail(email);
         setLoadingContent(true);
         setEmailContent('');
 
-        const body = await fetchEmailBody(session.provider_token, email.id);
+        const body = await fetchEmailBody(googleToken, email.id);
         setEmailContent(body);
         setLoadingContent(false);
     };

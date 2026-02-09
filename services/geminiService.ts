@@ -288,12 +288,15 @@ export const generateBonusQuest = async (player: PlayerStats, recentFailures: st
     CONTEXT:
     The player has recently failed these tasks: ${recentFailures.length > 0 ? recentFailures.join(', ') : 'None'}.
     
-    GENERATE ONE "BONUS QUEST":
-    1. Difficulty MUST be 'A' (Severe) or 'S' (Impossible). NO MERCY.
-    2. Since player is Level ${player.level}, standards are high. This must be genuinely difficult for them.
+    GENERATE ONE "BONUS QUEST" (DAILY CHALLENGE):
+    1. TIME LIMIT: This task MUST be achievable within A SINGLE DAY (24 Hours). Do not generate multi-day projects like "Write a book" or "Run a marathon (if untrained)".
+    2. Difficulty MUST be 'A' (Severe) or 'S' (Impossible) RELATIVE TO A SINGLE DAY.
+       - Example A-Rank: "Complete 4 hours of deep work with zero distractions."
+       - Example S-Rank: "Do 250 pushups total today".
     3. Logic: Attack their weakness directly OR force a massive step towards their goal.
     4. If they have recent failures, the quest should be a "Redemption Arc" related to those failures.
-    5. Provide specific Attribute Buffs that are high value (e.g. +5 to +10).
+    5. Provide specific Attribute Buffs that are high value (e.g. +5 to +15).
+
 
     OUTPUT SCHEMA (JSON Only):
     {
