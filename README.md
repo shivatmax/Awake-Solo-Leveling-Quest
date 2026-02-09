@@ -1,24 +1,21 @@
-# ⚡ Level Up: The System
+# ⚡ Awaken: The System
 
-![Version](https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-ONLINE-green?style=for-the-badge&animate=pulse)
-![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)
+<div align="center">
+  <img src="public/pwa-512x512.png" alt="Awaken Logo" width="200" height="200" />
+  
+  <br />
+
+  ![Version](https://img.shields.io/badge/Version-1.0.0-purple?style=for-the-badge)
+  ![Status](https://img.shields.io/badge/Status-ONLINE-green?style=for-the-badge&animate=pulse)
+  ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+  ![Tech](https://img.shields.io/badge/Stack-React%20%7C%20Supabase%20%7C%20Gemini-orange?style=for-the-badge)
+</div>
 
 > *"The System will help you grow."*
 
-**Level Up: The System** is a next-generation gamified productivity application inspired by *Solo Leveling*. It transforms your daily life into a Role-Playing Game, turning mundane tasks into **Quests**, emails into **Intel**, and habits into **Stats**.
+**Awaken: The System** is a next-generation gamified productivity application inspired by *Solo Leveling*. It transforms your daily life into a Role-Playing Game, turning mundane tasks into **Quests**, emails into **Intel**, and habits into **Stats**.
 
 Powered by **React 19**, **Supabase**, and **Google Gemini AI**, this isn't just a todo list—it's an immersive interface designed to help you become the main character of your own story.
-
----
-
-## 🖥️ Interface Preview
-
-*(Add screenshots here of the Dashboard, Quest Board, and System Chat)*
-
-| **Status Window** | **Quest Board** | **System Chat** |
-|:---:|:---:|:---:|
-| ![Stats](https://placehold.co/300x200/0a0a12/00a8ff?text=Radar+Chart) | ![Quests](https://placehold.co/300x200/0a0a12/00a8ff?text=Quest+List) | ![AI](https://placehold.co/300x200/0a0a12/00a8ff?text=Gemini+Live) |
 
 ---
 
@@ -29,7 +26,7 @@ Powered by **React 19**, **Supabase**, and **Google Gemini AI**, this isn't just
 *   **Ranking System:** Tasks are ranked **E** (Trivial) to **S** (Life-Changing).
 *   **Class System:** Choose your path—*Necromancer, Assassin, Mage, Tank,* or *Healer*—each with unique stat bonuses.
 *   **Economy:** Earn Gold by completing quests. Create custom rewards in the **Item Shop** (e.g., "Watch a Movie").
-*   **Visual Feedback:** High-end glassmorphism UI, SFX for leveling up, and animations.
+*   **Visual Feedback:** High-end glassmorphism UI, SFX for leveling up, and "Shadow Monarch" aesthetics.
 
 ### 🧠 AI Integration (Gemini 2.0 Flash)
 *   **Quest Analysis:** The AI evaluates your task input, assigns a difficulty Rank, and determines which Stat receives a buff.
@@ -48,9 +45,10 @@ Powered by **React 19**, **Supabase**, and **Google Gemini AI**, this isn't just
 
 ### Frontend
 *   **Framework:** React 19 (Vite)
-*   **Styling:** Tailwind CSS (Custom "System Blue" Theme)
+*   **Styling:** Tailwind CSS (Custom "System Purple" Theme)
 *   **Visualization:** Recharts (Radar/Bar Charts)
 *   **Icons:** Lucide React
+*   **PWA:** Progressive Web App capable
 
 ### Backend & Services
 *   **Database & Auth:** Supabase (PostgreSQL, Row Level Security)
@@ -62,12 +60,104 @@ Powered by **React 19**, **Supabase**, and **Google Gemini AI**, this isn't just
 ## ⚙️ Installation & Setup
 
 ### Prerequisites
-*   Node.js (v18+)
-*   A Supabase Project
-*   A Google Cloud Project (for OAuth and Gemini)
+1.  **Node.js** (v18 or higher)
+2.  **Supabase Account**: Create a new project.
+3.  **Google Cloud Project**: Enable Calendar, Tasks, and Gmail APIs. Create OAuth credentials.
+4.  **Gemini API Key**: Get one from Google AI Studio.
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/level-up-system.git
-cd level-up-system
+git clone https://github.com/yourusername/awaken-system.git
+cd awaken-system
+```
+
+### 2. Install Dependencies
+```bash
 npm install
+```
+
+### 3. Environment Setup
+Rename the example environment file and fill in your keys:
+```bash
+cp .env.example .env
+```
+Open `.env` and fill in the following:
+*   `VITE_GEMINI_API_KEY`: Your Gemini API Key.
+*   `VITE_GROQ_API_KEY`: (Optional) Fallback AI key.
+*   `VITE_SUPABASE_URL`: Your Supabase Project URL.
+*   `VITE_SUPABASE_ANON_KEY`: Your Supabase Public Anon Key.
+
+### 4. Database Setup
+1.  Go to your Supabase Project Dashboard.
+2.  Navigate to the **SQL Editor**.
+3.  Open the `db_schema.sql` file from this repository.
+4.  Copy its contents and run functionality in the SQL query editor to set up tables and RLS policies.
+
+### 5. Run Locally
+Start the development server:
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+
+### 6. Build for Production
+To create a production-ready build:
+```bash
+npm run build
+```
+The output will be in the `dist` folder.
+
+---
+
+## 🚀 Deployment
+
+### Deploy to Vercel
+
+The easiest way to deploy this app is with [Vercel](https://vercel.com).
+
+1.  **Push your code to GitHub.**
+2.  **Log in to Vercel** and click **"Add New Project"**.
+3.  **Import your repository.**
+4.  **Configure Environment Variables:**
+    In the "Environment Variables" section of the import step (or in Settings later), add these keys:
+    *   `VITE_GEMINI_API_KEY`
+    *   `VITE_GROQ_API_KEY`
+    *   `VITE_SUPABASE_URL`
+    *   `VITE_SUPABASE_ANON_KEY`
+5.  **Click Deploy.** Vercel will automatically detect the Vite configuration and build the application.
+
+---
+
+## 📄 License
+
+This project is open source and available under the **MIT License**.
+
+```text
+MIT License
+
+Copyright (c) 2024 Level Up System Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+<div align="center">
+  <sub>Built with 💜 by The System Architects</sub>
+</div>

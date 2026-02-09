@@ -1,8 +1,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { AnalysisResponse, PlayerStats, Rank, EmailIntel } from "../types";
 
-// The API key must be obtained exclusively from the environment variable process.env.API_KEY.
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// The API key must be obtained exclusively from the environment variable import.meta.env.VITE_GEMINI_API_KEY.
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 
 const FALLBACK_MODELS = [
   'gemini-3-flash-preview',
@@ -11,7 +11,7 @@ const FALLBACK_MODELS = [
   'gemini-2.0-flash',
 ];
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
 const GROQ_MODELS = [
   'openai/gpt-oss-120b',
   'moonshotai/kimi-k2-instruct-0905',
