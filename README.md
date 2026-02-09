@@ -3,6 +3,51 @@
 <div align="center">
   <img src="public/pwa-512x512.png" alt="Awaken Logo" width="200" height="200" />
   
+## 🖥️ System Interface Analysis
+
+### 📊 The Dashboard (Status Window)
+**Feature:** Real-time Player Stats & Growth Tracking
+The centralized hub where you track your progression. The **Radar Chart** visualizes your attribute distribution (Strength, Agility, Intelligence, etc.), while the status bars show your current XP and HP.
+<div align="center">
+  <img src="public/screenshot/image copy 2.png" alt="Status Window" width="80%" />
+</div>
+
+### ⚔️ Quest Management System
+**Feature:** Gamified Task Lists (Ranked E-S)
+Turn your daily to-do list into a Quest Board. The AI analyzes each task and assigns a **Rank** (E, D, C, B, A, S) based on difficulty and relevance to your goals. Higher ranks yield greater XP and Gold rewards.
+<div align="center">
+  <img src="public/screenshot/image copy.png" alt="Quest Board" width="80%" />
+</div>
+
+### 🤖 System Chat (Gemini Live)
+**Feature:** Voice-Activated AI Assistant
+Interact with "The System" naturally. Using **Gemini 2.0 Flash**, the system can hear your voice commands to create quests, read your emails, or verify your calendar schedule. It provides a real-time log of all interactions.
+<div align="center">
+  <img src="public/screenshot/image copy 3.png" alt="System Chat" width="80%" />
+</div>
+
+### 🎒 Inventory & Shop Economy
+**Feature:** Gold & Reward Management
+Spend your hard-earned Gold on real-life rewards. The **Shopkeeper AI** appraises your custom rewards (e.g., "Buy a new game") and sets a price based on "luxury tax" and your current level to prevent inflation.
+<div align="center">
+  <img src="public/screenshot/image copy 4.png" alt="Inventory" width="80%" />
+</div>
+
+### 🧠 Logic & Intelligence
+**Feature:** AI Quest Analysis
+Behind the scenes, the AI evaluates every input. It determines which stat constitutes the "primary attribute" for a task and assigns rewards accordingly.
+<div align="center">
+  <img src="public/screenshot/image.png" alt="Logic Analysis" width="80%" />
+</div>
+
+### 📱 Mobile Experience
+**Feature:** Responsive "System" UI
+The application is fully responsive, designed to look and feel like a native app on mobile devices.
+<div align="center">
+  <img src="public/screenshot/image copy 5.png" alt="Mobile Light" width="45%" />
+  <img src="public/screenshot/image copy 6.png" alt="Mobile Dark" width="45%" />
+</div>
+
   <br />
 
   ![Version](https://img.shields.io/badge/Version-1.0.0-purple?style=for-the-badge)
